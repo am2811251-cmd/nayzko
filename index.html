@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18221d">
+<title>NAYZKO | قارن أسعار الملابس</title>
+<style>
+:root{--ink:#18221d;--muted:#68736c;--paper:#f7f7f2;--card:#fff;--line:#e4e8e1;--accent:#b7e36a;--soft:#eef4e5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{background:var(--ink);color:white;padding:18px max(18px,calc((100% - 1120px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:27px;font-weight:900;letter-spacing:2px}.brand span{color:var(--accent)}.tag{font-size:12px;color:#d1d9d1}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,select,input{font:inherit}button{cursor:pointer}.navbtn{border:1px solid #526056;background:transparent;color:white;border-radius:999px;padding:8px 13px}
+main{max-width:1120px;margin:auto;padding:24px 18px 60px}.hero{background:linear-gradient(120deg,#eaf2df,#f7f7f2);border:1px solid #dce8ce;border-radius:24px;padding:28px;display:grid;grid-template-columns:1.4fr .6fr;gap:20px;align-items:center}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 10px}.hero p{color:#536056;max-width:620px;margin:0 0 18px}.hero-mark{font-size:70px;text-align:center;filter:grayscale(.2)}
+.searchrow{display:flex;gap:8px;max-width:650px}.searchrow input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:white}.primary{background:var(--ink);color:white;border:0;border-radius:12px;padding:12px 18px;font-weight:700}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.chip{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 15px;color:var(--ink)}.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 14px}.toolbar h2{margin:0;font-size:22px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters select{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 11px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.product{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden}.photo{height:185px;background:#edf0e9;display:flex;align-items:center;justify-content:center;font-size:62px}.details{padding:14px}.details h3{font-size:16px;margin:0 0 7px}.meta{font-size:12px;color:var(--muted);display:flex;gap:7px;flex-wrap:wrap}.price{font-size:21px;font-weight:850;margin:11px 0 8px}.badge{display:inline-block;border-radius:999px;padding:4px 8px;background:var(--soft);font-size:11px}.storelink{display:inline-block;margin-top:10px;color:#304b22;font-weight:700;font-size:13px;text-decoration:none}.empty{background:white;border:1px dashed #cbd4c7;padding:28px;text-align:center;border-radius:16px;color:var(--muted);grid-column:1/-1}
+section.panel{margin-top:30px;background:white;border:1px solid var(--line);border-radius:18px;padding:20px}section.panel h2{margin-top:0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:#f6f8f3;border-radius:13px;padding:14px}.step b{display:block;margin-bottom:5px}.step small{color:var(--muted)}
+footer{background:#18221d;color:#d8e0d8;padding:25px 18px;text-align:center;font-size:12px}.notice{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-mark{display:none}.grid{grid-template-columns:repeat(2,1fr)}.photo{height:145px}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.searchrow{flex-direction:column}.searchrow button{width:100%}.toolbar{align-items:flex-start}.brand{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">NAYZ<span>KO</span></div><div class="tag">قارن • اكتشف • اختر</div></div><nav><button class="navbtn" id="langBtn">Français</button><button class="navbtn" onclick="document.getElementById('stores').scrollIntoView({behavior:'smooth'})">للمتاجر</button></nav></div></header>
+<main>
+<section class="hero"><div><h1>كل الأسعار.<br>كل الاختيارات.</h1><p>اكتشف الملابس من متاجر مختلفة في تونس، وقارن الأسعار قبل أن تختار. NAYZKO منصة مقارنة وليست متجراً للبيع.</p><div class="searchrow"><input id="search" placeholder="ابحث عن قميص، حذاء، سروال..."><button class="primary" id="searchBtn">ابحث</button></div></div><div class="hero-mark">🛍️</div></section>
+<div class="categories" id="categories"><button class="chip active" data-cat="الكل">الكل</button><button class="chip" data-cat="نساء">نساء</button><button class="chip" data-cat="رجال">رجال</button><button class="chip" data-cat="أطفال">أطفال</button></div>
+<div class="toolbar"><h2>اكتشف المنتجات</h2><div class="filters"><select id="condition"><option value="الكل">كل الحالات</option><option>جديد</option><option>مستعمل</option></select><select id="sort"><option value="asc">الأرخص أولاً</option><option value="desc">الأغلى أولاً</option></select></div></div>
+<div class="grid" id="products"></div>
+<section class="panel" id="stores"><h2>هل لديك متجر ملابس؟</h2><p>يمكنك طلب إضافة متجرك إلى NAYZKO. في النسخة التجريبية، هذا النموذج للعرض فقط ولا يرسل البيانات بعد.</p><div class="steps"><div class="step"><b>1. أرسل طلبك</b><small>قدّم اسم المتجر ووسيلة التواصل.</small></div><div class="step"><b>2. مراجعة الإدارة</b><small>نراجع المعلومات قبل تفعيل الحساب.</small></div><div class="step"><b>3. أضف منتجاتك</b><small>بعد الموافقة، تتمكن من إدارة منتجات متجرك.</small></div></div><p class="notice">لا تضف بيانات شخصية حساسة في هذا النموذج التجريبي. سيتم تفعيل التسجيل بعد ربط قاعدة البيانات.</p></section>
+<section class="panel"><h2>عن NAYZKO</h2><p>NAYZKO مشروع تونسي لمقارنة أسعار الملابس الجديدة والمستعملة للنساء والرجال والأطفال. الأسعار المعروضة هنا أمثلة توضيحية وليست عروضاً حقيقية.</p></section>
+</main>
+<footer>© NAYZKO — نموذج تجريبي قيد التطوير. تحقق من السعر والتوفر لدى المتجر الأصلي قبل الشراء.</footer>
+<script>
+const products=[
+{id:1,name:"قميص قطني نسائي",cat:"نساء",condition:"جديد",price:35,store:"متجر تجريبي A",gov:"تونس",emoji:"👚",size:"S / M / L"},
+{id:2,name:"حذاء رياضي رجالي",cat:"رجال",condition:"جديد",price:89,store:"متجر تجريبي B",gov:"سوسة",emoji:"👟",size:"40–44"},
+{id:3,name:"سترة أطفال",cat:"أطفال",condition:"جديد",price:42,store:"متجر تجريبي C",gov:"صفاقس",emoji:"🧥",size:"4–8 سنوات"},
+{id:4,name:"حقيبة نسائية",cat:"نساء",condition:"مستعمل",price:28,store:"مثال توضيحي",gov:"نابل",emoji:"👜",size:"حالة جيدة"},
+{id:5,name:"سروال جينز رجالي",cat:"رجال",condition:"جديد",price:65,store:"متجر تجريبي D",gov:"المنستير",emoji:"👖",size:"38–44"},
+{id:6,name:"فستان أطفال",cat:"أطفال",condition:"مستعمل",price:19,store:"مثال توضيحي",gov:"قبلي",emoji:"👗",size:"6 سنوات"}
+];
+let activeCat="الكل";
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase(), cond=document.getElementById('condition').value, sort=document.getElementById('sort').value;
+ let list=products.filter(p=>(activeCat==="الكل"||p.cat===activeCat)&&(cond==="الكل"||p.condition===cond)&&(!q||(p.name+" "+p.store+" "+p.gov+" "+p.cat).toLowerCase().includes(q)));
+ list.sort((a,b)=>sort==="asc"?a.price-b.price:b.price-a.price);
+ document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="photo" aria-label="صورة توضيحية">${p.emoji}</div><div class="details"><h3>${p.name}</h3><div class="meta"><span>${p.cat}</span><span>•</span><span>${p.condition}</span></div><div class="price">${p.price} د.ت</div><div class="meta"><span>${p.store}</span><span>•</span><span>${p.gov}</span></div><div class="meta">المقاسات: ${p.size}</div><span class="badge">بيانات تجريبية</span><br><a class="storelink" href="#" onclick="alert('هذا منتج تجريبي، لا يوجد رابط متجر حقيقي بعد.');return false">تفاصيل المتجر ←</a></div></article>`).join(''):'<div class="empty">لا توجد منتجات مطابقة لبحثك.</div>';
+}
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeCat=b.dataset.cat;render()}));
+document.getElementById('search').addEventListener('input',render);document.getElementById('condition').addEventListener('change',render);document.getElementById('sort').addEventListener('change',render);document.getElementById('searchBtn').addEventListener('click',render);
+document.getElementById('langBtn').addEventListener('click',()=>alert('La version française sera ajoutée dans la prochaine étape.'));
+render();
+</script>
+</body></html>
