@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAYZKO - Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    main {
+      max-width: 700px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+    }
+    input { border: 1px solid #ccc; }
+    button {
+      border: 0;
+      background: #222;
+      color: white;
+      cursor: pointer;
+    }
+    .request {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 10px;
+    }
+    .approve { background: #16834a; }
+    .reject { background: #b83232; }
+    #requests { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NAYZKO</h1>
+    <h2>لوحة إدارة المتاجر</h2>
+
+    <section id="login">
+      <h3>تسجيل دخول المسؤول</h3>
+      <input id="email" type="email" placeholder="البريد الإلكتروني">
+      <input id="password" type="password" placeholder="كلمة المرور">
+      <button onclick="login()">دخول</button>
+    </section>
+
+    <section id="dashboard" hidden>
+      <h3>طلبات تسجيل المتاجر</h3>
+      <button onclick="loadRequests()">تحديث الطلبات</button>
+      <div id="requests"></div>
+      <button onclick="logout()">تسجيل الخروج</button>
+    </section>
+
+    <p id="status"></p>
+  </main>
+  
+<script>
+const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
+const SUPABASE_KEY = "";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login() {
+  const status = document.getElementById("status");
+  status.textContent = "جارٍ تسجيل الدخول...";
+
+  const { error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
+
+  if (error) {
+    status.textContent = "خطأ في الدخول: " + error.message;
+    return;
+  }
+
+  const { data, error: adminError } = await db.rpc("is_admin");
+
+  if (adminError || data !== true) {
+    await db.auth.signOut();
+    status.textContent = "هذا الحساب ليس مسؤولاً.";
+    return;
+  }
+
+  document.getElementById("login").hidden = true;
+  document.getElementById("dashboard").hidden = false;
+  status.textContent = "تم تسجيل الدخول بنجاح.";
+  loadRequests();
+}
+
+async function loadRequests() {
+  const box = document.getElementById("requests");
+  box.textContent = "جارٍ تحميل الطلبات...";
+
+  const { data, error } = await db
+    .from("store_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "تعذر تحميل الطلبات: " + error.message;
+    return;
+  }
+
+  box.innerHTML = "";
+
+  if (!data.length) {
+    box.textContent = "لا توجد طلبات حالياً.";
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "request";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "المتجر: " + request.store_name +
+      " | البريد: " + request.email +
+      " | الهاتف: " + (request.phone || "غير متوفر") +
+      " | الولاية: " + (request.governorate || "غير محددة") +
+      " | الحالة: " + request.status;
+
+    card.appendChild(details);
+
+    if (request.user_id === currentUserId) {
+      const note = document.createElement("p");
+      note.textContent = "هذا طلب حسابك؛ لا يمكنك مراجعته بنفسك.";
+      card.appendChild(note);
+    } else if (request.status === "pending") {
+      ["approved", "rejected"].forEach(decision => {
+        const button = document.createElement("button");
+        button.className = decision === "approved" ? "approve" : "reject";
+        button.textContent = decision === "approved" ? "قبول" : "رفض";
+        button.onclick = () => reviewRequest(request.id, decision);
+        card.appendChild(button);
+      });
+    }
+
+    box.appendChild(card);
+  });
+}
+
+let currentUserId = null;
+
+async function reviewRequest(id, decision) {
+  const { error } = await db.rpc("admin_review_store_request", {
+    request_id: id,
+    decision: decision
+  });
+
+  if (error) {
+    document.getElementById("status").textContent =
+      "تعذر تحديث الطلب: " + error.message;
+    return;
+  }
+
+  document.getElementById("status").textContent = "تم تحديث الطلب.";
+  loadRequests();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUserId = null;
+  document.getElementById("dashboard").hidden = true;
+  document.getElementById("login").hidden = false;
+  document.getElementById("status").textContent = "تم تسجيل الخروج.";
+}
+</script>
+</body>
+</html>
+
+</body>
+  </html>
+        
