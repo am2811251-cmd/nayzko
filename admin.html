@@ -131,14 +131,17 @@ async function loadRequests() {
     card.className = "request";
 
     const details = document.createElement("p");
-    details.textContent =
-      "المتجر: " + request.store_name +
-      " | البريد: " + request.email +
-      " | الهاتف: " + (request.phone || "غير متوفر") +
-      " | الولاية: " + (request.governorate || "غير محددة") +
-      " | الحالة: " + request.status;
 
-    card.appendChild(details);
+details.textContent =
+  "المتجر: " + request.store_name +
+  " | البريد: " + request.email +
+  " | الهاتف: " + (request.phone || "غير متوفر") +
+  " | الولاية: " + (request.governorate || "غير محددة") +
+  " | الوصف: " + (request.description || "لا يوجد وصف") +
+  " | تاريخ الطلب: " + new Date(request.created_at).toLocaleDateString("ar-TN") +
+  " | الحالة: " + request.status;
+
+card.appendChild(details);
 
     if (request.user_id === currentUserId) {
       const note = document.createElement("p");
