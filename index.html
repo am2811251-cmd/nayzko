@@ -41,6 +41,23 @@ footer{text-align:center;padding:25px;color:#777}
 </header>
 
 <main>
+ <section id="store-registration">
+   <h2 id="register-title">تسجيل متجر جديد</h2>
+
+   <input id="store-name" placeholder="اسم المتجر">
+   <input id="store-email" type="email" placeholder="البريد الإلكتروني">
+   <input id="store-phone" placeholder="رقم الهاتف">
+   <input id="store-governorate" placeholder="الولاية">
+
+   <textarea id="store-description"
+    placeholder="عرّف بمتجرك"></textarea>
+
+  <button id="register-store" onclick="submitStoreRequest()">
+    إرسال طلب التسجيل
+  </button>
+
+  <p id="register-status"></p>
+</section>
 <input id="search" class="search" placeholder="ابحث عن الملابس...">
 
 <div class="filters">
