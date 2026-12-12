@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAYZKO - Stores</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    main {
+      max-width: 800px;
+      margin: 25px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    .store {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 10px;
+    }
+    button {
+      padding: 12px;
+      background: #222;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>NAYZKO</h1>
+  <h2>المتاجر المقبولة</h2>
+  <button onclick="loadStores()">تحديث القائمة</button>
+  <div id="status"></div>
+  <div id="stores"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
+const SUPABASE_KEY = "ضعي هنا مفتاح Publishable نفسه الموجود في index.html";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadStores() {
+  const box = document.getElementById("stores");
+  const status = document.getElementById("status");
+
+  box.innerHTML = "";
+  status.textContent = "جارٍ تحميل المتاجر...";
+
+  const { data: userData, error: authError } =
+    await db.auth.getUser();
+
+  if (authError || !userData.user) {
+    status.textContent = "يجب تسجيل الدخول أولاً.";
+    return;
+  }
+
+  const { data: admin, error: adminError } =
+    await db.rpc("is_admin");
+
+  if (adminError || admin !== true) {
+    status.textContent = "ليس لديك صلاحية الوصول.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("stores")
+    .select("id,name,phone,governorate,description,user_id");
+
+  if (error) {
+    status.textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    status.textContent = "لا توجد متاجر مقبولة بعد.";
+    return;
+  }
+
+  data.forEach(store => {
+    const card = document.createElement("div");
+    card.className = "store";
+
+    const info = document.createElement("p");
+    info.textContent =
+      "اسم المتجر: " + store.name +
+      " | الهاتف: " + (store.phone || "غير متوفر") +
+      " | الولاية: " + (store.governorate || "غير محددة") +
+      " | الوصف: " + (store.description || "لا يوجد");
+
+    card.appendChild(info);
+    box.appendChild(card);
+  });
+
+  status.textContent = "عدد المتاجر: " + data.length;
+}
+</script>
+</body>
+  </html>
+  
