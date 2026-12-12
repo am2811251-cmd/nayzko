@@ -89,7 +89,8 @@ async function login() {
     status.textContent = "خطأ في الدخول: " + error.message;
     return;
   }
-
+  const { data: userData } = await db.auth.getUser();
+  currentUserId = userData.user.id;
   const { data, error: adminError } = await db.rpc("is_admin");
 
   if (adminError || data !== true) {
@@ -186,6 +187,5 @@ async function logout() {
 </body>
 </html>
 
-</body>
-  </html>
+
         
