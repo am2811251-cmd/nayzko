@@ -83,7 +83,7 @@ async function loadProducts(){
 
   const {data,error} = await db
     .from("products")
-    .select("id,name,category,condition,price,image_url,product_url,governorate,stores(name)")
+    .select("*")
     .eq("active",true);
 
 if(error){
