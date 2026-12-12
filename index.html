@@ -102,6 +102,85 @@ if(error){
   renderProducts();
 }
 
+const translations = {
+  ar: {
+    tagline: "اكتشف، قارن، واختر السعر الأفضل",
+    search: "ابحث عن الملابس...",
+    all: "كل الفئات",
+    women: "نساء",
+    men: "رجال",
+    children: "أطفال",
+    conditions: "جديدة ومستعملة",
+    new: "جديدة",
+    used: "مستعملة",
+    cheap: "الأرخص أولًا",
+    expensive: "الأغلى أولًا",
+    empty: "لا توجد منتجات حاليًا.",
+    store: "المتجر: ",
+    unknown: "غير محدد",
+    visit: "زيارة المتجر"
+  },
+  fr: {
+    tagline: "Découvrez, comparez et choisissez le meilleur prix",
+    search: "Rechercher des vêtements...",
+    all: "Toutes les catégories",
+    women: "Femmes",
+    men: "Hommes",
+    children: "Enfants",
+    conditions: "Neuf et occasion",
+    new: "Neuf",
+    used: "Occasion",
+    cheap: "Prix croissant",
+    expensive: "Prix décroissant",
+    empty: "Aucun produit pour le moment.",
+    store: "Magasin : ",
+    unknown: "Non précisé",
+    visit: "Visiter le magasin"
+  },
+  en: {
+    tagline: "Discover, compare and choose the best price",
+    search: "Search for clothes...",
+    all: "All categories",
+    women: "Women",
+    men: "Men",
+    children: "Children",
+    conditions: "New and used",
+    new: "New",
+    used: "Used",
+    cheap: "Lowest price first",
+    expensive: "Highest price first",
+    empty: "No products available.",
+    store: "Store: ",
+    unknown: "Not specified",
+    visit: "Visit store"
+  }
+};
+
+let currentLang = "ar";
+
+function changeLanguage() {
+  currentLang = document.getElementById("language").value;
+  const t = translations[currentLang];
+
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("search").placeholder = t.search;
+
+  const labels = {
+    category: [t.all, t.women, t.men, t.children],
+    condition: [t.conditions, t.new, t.used],
+    sort: [t.cheap, t.expensive]
+  };
+
+  Object.keys(labels).forEach(id => {
+    const select = document.getElementById(id);
+    labels[id].forEach((label, i) => {
+      if (select.options[i]) select.options[i].textContent = label;
+    });
+  });
+
+  renderProducts();
+}
+  
 function renderProducts(){
   const term = document.getElementById("search").value.toLowerCase();
   const category = document.getElementById("category").value;
