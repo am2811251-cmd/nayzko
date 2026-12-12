@@ -86,10 +86,10 @@ async function loadProducts(){
     .select("id,name,category,condition,price,image_url,product_url,governorate,stores(name)")
     .eq("active",true);
 
-  if(error){
-    statusBox.textContent = "تعذّر تحميل المنتجات. تحقق من إعدادات قاعدة البيانات.";
+if(error){
+    statusBox.textContent = "خطأ في قاعدة البيانات: " + error.message;
     return;
-  }
+}
 
   allProducts = data || [];
   renderProducts();
