@@ -196,8 +196,7 @@ function renderProducts(){
   list.sort((a,b) => sort === "asc" ? a.price-b.price : b.price-a.price);
 
   productsBox.innerHTML = "";
-  statusBox.textContent = list.length ? "" : "لا توجد منتجات حاليًا.";
-
+  statusBox.textContent = list.length ? "" : translations[currentLang].empty;
   list.forEach(p => {
     const card = document.createElement("article");
     card.className = "card";
@@ -219,10 +218,10 @@ function renderProducts(){
 
     const store = document.createElement("p");
     store.className = "store";
-    store.textContent = "المتجر: " + (p.stores?.name || "غير محدد");
-
+    store.textContent = translations[currentLang].store +
+  (p.stores?.name || translations[currentLang].unknown);
     const link = document.createElement("a");
-    link.textContent = "زيارة المتجر";
+    link.textContent = translations[currentLang].visit;
     link.href = p.product_url || "#";
     link.target = "_blank";
     link.rel = "noopener noreferrer";
