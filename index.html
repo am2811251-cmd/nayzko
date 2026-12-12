@@ -264,6 +264,51 @@ function renderProducts(){
   document.getElementById(id).addEventListener("input",renderProducts);
 });
 
+async function registerStore() {
+  const status = document.getElementById("register-status");
+
+  const storeName = document.getElementById("store-name").value.trim();
+  const email = document.getElementById("store-email").value.trim();
+  const password = document.getElementById("store-password").value;
+  const phone = document.getElementById("store-phone").value.trim();
+  const governorate = document.getElementById("store-governorate").value.trim();
+  const description = document.getElementById("store-description").value.trim();
+
+  if (!storeName || !email || password.length < 8) {
+    status.textContent = "يرجى إدخال اسم المتجر والبريد وكلمة مرور من 8 أحرف على الأقل.";
+    return;
+  }
+
+  if (!db) {
+    status.textContent = "انتظري تحميل الموقع ثم أعيدي المحاولة.";
+    return;
+  }
+
+  status.textContent = "جارٍ إنشاء الحساب...";
+
+  const { data, error } = await db.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: {
+        account_type: "store",
+        store_name: storeName,
+        phone: phone,
+        governorate: governorate,
+        description: description
+      }
+    }
+  });
+
+  if (error) {
+    status.textContent = "تعذر إنشاء الحساب: " + error.message;
+    return;
+  }
+
+  status.textContent =
+    "تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة.";
+ }
+ 
 loadProducts();
 </script>
 </body>
