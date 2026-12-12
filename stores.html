@@ -46,12 +46,19 @@
 
 <script>
 const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
-const SUPABASE_KEY = "ضعي هنا مفتاح Publishable نفسه الموجود في index.html";
-
+const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
+
 
 async function loadStores() {
   const box = document.getElementById("stores");
