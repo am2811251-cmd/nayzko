@@ -503,7 +503,81 @@ async function addProduct(){
   }
 
 }
+async function translateOldProducts(){
 
+  const status = document.getElementById("status");
+
+  try{
+
+    if(!currentStoreId){
+      throw new Error("يجب تسجيل الدخول إلى المتجر أولاً.");
+    }
+
+    status.textContent = "جارٍ البحث عن المنتجات القديمة...";
+
+    const {data:products,error} = await db
+      .from("products")
+      .select("id,name,name_fr,name_en,source_language")
+      .eq("store_id",currentStoreId);
+
+    if(error) throw error;
+
+    const oldProducts = products.filter(p =>
+      !p.name_fr || !p.name_en
+    );
+
+    if(oldProducts.length === 0){
+      status.textContent = "جميع المنتجات مترجمة بالفعل.";
+      return;
+    }
+
+    let completed = 0;
+
+    for(const product of oldProducts){
+
+      const language = product.source_language || "ar";
+      const updates = {};
+
+      if(!product.name_fr){
+        updates.name_fr = await translateName(
+          product.name, language, "fr"
+        );
+      }
+
+      if(!product.name_en){
+        updates.name_en = await translateName(
+          product.name, language, "en"
+        );
+      }
+
+      const {error:updateError} = await db
+        .from("products")
+        .update(updates)
+        .eq("id",product.id)
+        .eq("store_id",currentStoreId);
+
+      if(updateError) throw updateError;
+
+      completed++;
+
+      status.textContent =
+        "تمت ترجمة " + completed +
+        " من " + oldProducts.length + " منتجات.";
+    }
+
+    status.textContent =
+      "اكتملت ترجمة " + completed + " منتجات بنجاح.";
+
+    await loadMyProducts();
+
+  }catch(error){
+
+    status.textContent =
+      "حدث خطأ أثناء الترجمة: " + error.message;
+
+  }
+
+ }
 </script>
 </body>
 </html>
