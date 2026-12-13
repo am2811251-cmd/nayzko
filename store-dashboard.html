@@ -124,6 +124,7 @@ async function loadMyProducts(){
     .from("products")
     .select("id,name,price,category,condition,image_url,active")
     .eq("store_id",store.id);
+  console.log("Products:", products, "Error:", error);
 
   if(error){
     box.textContent = "خطأ في تحميل المنتجات: " + error.message;
