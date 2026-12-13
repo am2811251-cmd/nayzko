@@ -90,7 +90,13 @@ h1,h2{text-align:center}
 
 <h1>NAYZKO</h1>
 <h2 id="dashboard-title">لوحة تحكم المتجر</h2>
-
+<div style="text-align:center;margin:15px">
+  <select id="dashboard-language" onchange="changeDashboardLanguage(this.value)">
+    <option value="ar">العربية</option>
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+    </div>
 <section id="login-section">
   <input
     id="email"
