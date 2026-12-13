@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>NAYZKO | Fashion is an Experience</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,6 +22,7 @@
   --muted:#aaa19a;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   background:var(--bg);
@@ -29,6 +31,8 @@ body{
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+
 header{
   position:sticky;
   top:0;
@@ -60,14 +64,15 @@ header{
   padding:10px;
   border-radius:8px;
 }
+
 .hero{
-  min-height:440px;
+  min-height:460px;
   padding:100px 8%;
   position:relative;
   overflow:hidden;
   background:
-  linear-gradient(90deg,#090909ee,#09090980),
-  radial-gradient(circle at 80% 30%,#551522 0,transparent 45%);
+    linear-gradient(90deg,#090909ee,#09090980),
+    radial-gradient(circle at 80% 30%,#551522 0,transparent 45%);
 }
 .hero:after{
   content:"N";
@@ -89,12 +94,15 @@ header{
   max-width:800px;
   margin:25px 0;
   line-height:1.2;
+  position:relative;
+  z-index:1;
 }
-.hero h1 span{color:var(--gold)}
 .hero p{
   color:var(--muted);
   line-height:2;
   max-width:600px;
+  position:relative;
+  z-index:1;
 }
 .gold-button{
   display:inline-block;
@@ -105,10 +113,14 @@ header{
   font-weight:bold;
   border-radius:5px;
   margin-top:20px;
+  transition:.25s;
 }
-.section{
-  padding:65px 7%;
+.gold-button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 25px #c6a15b30;
 }
+
+.section{padding:65px 7%}
 .section-heading{
   text-align:center;
   margin-bottom:35px;
@@ -117,14 +129,17 @@ header{
   color:var(--gold);
   font-size:30px;
 }
-.section-heading p{color:var(--muted)}
+.section-heading p{
+  color:var(--muted);
+  line-height:1.8;
+}
 .roles{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
   gap:22px;
 }
 .role-card{
-  min-height:230px;
+  min-height:240px;
   padding:35px;
   background:linear-gradient(145deg,#211819,#100e0e);
   border:1px solid #c6a15b45;
@@ -136,12 +151,16 @@ header{
   border-color:var(--gold);
   box-shadow:0 15px 45px #c6a15b15;
 }
-.role-card .symbol{
+.symbol{
   font-size:35px;
   color:var(--gold);
 }
 .role-card h3{color:var(--light-gold)}
-.role-card p{color:var(--muted);line-height:1.8}
+.role-card p{
+  color:var(--muted);
+  line-height:1.8;
+}
+
 .panel{
   max-width:850px;
   margin:auto;
@@ -160,7 +179,10 @@ header{
   flex-direction:column;
   gap:8px;
 }
-.field label{color:var(--light-gold);font-size:14px}
+.field label{
+  color:var(--light-gold);
+  font-size:14px;
+}
 .field input,.field select,.field textarea,
 .filters input,.filters select{
   width:100%;
@@ -172,17 +194,22 @@ header{
   outline:none;
 }
 .field input:focus,.field select:focus,
-.field textarea:focus,
-.filters input:focus,.filters select:focus{
+.field textarea:focus,.filters input:focus,
+.filters select:focus{
   border-color:var(--gold);
 }
-.field textarea{min-height:100px;resize:vertical}
+.field textarea{
+  min-height:100px;
+  resize:vertical;
+}
 .full{grid-column:1/-1}
 .status{
   margin-top:15px;
   color:var(--light-gold);
   line-height:1.8;
 }
+.status.error{color:#ff9999}
+.status.success{color:#a9d8a9}
 .back-button{
   background:transparent;
   color:var(--gold);
@@ -191,6 +218,7 @@ header{
   border-radius:6px;
   margin-bottom:20px;
 }
+
 .filters{
   display:grid;
   grid-template-columns:2fr repeat(3,1fr);
@@ -212,6 +240,7 @@ header{
 .product-card:hover{
   transform:translateY(-5px);
   border-color:var(--gold);
+  box-shadow:0 12px 30px #0008;
 }
 .product-image{
   height:240px;
@@ -220,6 +249,9 @@ header{
   align-items:center;
   justify-content:center;
   overflow:hidden;
+  color:var(--gold);
+  font-size:25px;
+  letter-spacing:3px;
 }
 .product-image img{
   width:100%;
@@ -227,7 +259,10 @@ header{
   object-fit:cover;
 }
 .product-info{padding:17px}
-.product-info h3{color:var(--light-gold)}
+.product-info h3{
+  color:var(--light-gold);
+  margin-top:0;
+}
 .product-price{
   color:var(--gold);
   font-size:22px;
@@ -247,7 +282,20 @@ header{
   text-decoration:none;
   margin-top:8px;
 }
+.product-link:hover{
+  background:var(--gold);
+  color:#111;
+}
+.empty-state{
+  grid-column:1/-1;
+  text-align:center;
+  padding:45px 15px;
+  color:var(--muted);
+  border:1px dashed #80683d;
+  border-radius:12px;
+}
 .hidden{display:none!important}
+
 footer{
   border-top:1px solid #c6a15b40;
   padding:35px;
@@ -255,6 +303,8 @@ footer{
   color:var(--muted);
   line-height:2;
 }
+footer .logo{font-size:25px}
+
 @media(max-width:700px){
   header{padding:13px 5%}
   .logo{font-size:24px}
@@ -272,10 +322,11 @@ footer{
 <header>
   <div>
     <div class="logo">NAYZKO</div>
-    <div class="tagline" data-i18n="home.tagline">FASHION IS AN EXPERIENCE</div>
+    <div class="tagline" data-i18n="home.tagline">الأزياء تجربة متكاملة</div>
   </div>
 
   <select id="language" class="language language-select"
+    aria-label="Language"
     onchange="setNayzkoLanguage(this.value)">
     <option value="ar">العربية</option>
     <option value="fr">Français</option>
@@ -284,169 +335,210 @@ footer{
 </header>
 
 <section class="hero">
-  <div class="eyebrow">THE WORLD OF FASHION</div>
-  <h1 data-i18n="home.title">اكتشف عالم الأناقة</h1>
+  <div class="eyebrow" data-i18n="page.eyebrow">عالم الأزياء</div>
+  <h1 data-i18n="page.heroTitle">اكتشف عالم الأناقة</h1>
   <p data-i18n="home.subtitle">
-    اكتشف الملابس وقارن الأسعار بين المتاجر التونسية في تجربة واحدة.
+    اكتشف وقارن أسعار الملابس في تونس
   </p>
   <button class="gold-button" onclick="showSection('welcome-section')"
-    data-i18n="home.discover">اكتشف الآن</button>
+    data-i18n="home.discover">اكتشف المنتجات</button>
 </section>
 
 <main>
 
 <section id="welcome-section" class="section">
   <div class="section-heading">
-    <h2 data-i18n="home.choose">اختر طريقة دخولك</h2>
-    <p>Welcome to NAYZKO</p>
+    <h2 data-i18n="page.welcome">مرحباً بك في NAYZKO</h2>
+    <p data-i18n="page.welcomeText">
+      تجربة جديدة لاكتشاف الملابس ومقارنة الأسعار في تونس.
+    </p>
   </div>
 
   <div class="roles">
+
     <article class="role-card">
       <div class="symbol">♛</div>
-      <h3 data-i18n="home.store">صاحب متجر</h3>
-      <p>سجّل متجرك وأدرج منتجاتك لتصل إلى مزيد من المشترين.</p>
-      <button class="gold-button" onclick="showSection('register-section')"
-        data-i18n="store.register">تسجيل متجر</button>
+      <h3 data-i18n="home.store">أنا صاحب متجر</h3>
+      <p data-i18n="page.storeDescription">
+        سجّل متجرك وأضف منتجاتك لتصل إلى مزيد من المشترين.
+      </p>
+      <button class="gold-button"
+        onclick="showSection('register-section')"
+        data-i18n="store.register">تسجيل متجر جديد</button>
     </article>
 
     <article class="role-card">
       <div class="symbol">✦</div>
-      <h3 data-i18n="home.buyer">مشتري</h3>
-      <p>اكتشف الملابس وقارن المنتجات والأسعار بين المتاجر.</p>
+      <h3 data-i18n="home.buyer">أنا مشتري</h3>
+      <p data-i18n="page.buyerDescription">
+        اكتشف الملابس وقارن المنتجات والأسعار بين المتاجر.
+      </p>
       <button class="gold-button" onclick="openBuyer()"
         data-i18n="home.discover">اكتشف المنتجات</button>
     </article>
+
   </div>
 </section>
 
 <section id="register-section" class="section hidden">
   <div class="panel">
-    <button class="back-button" onclick="showSection('welcome-section')"
+
+    <button class="back-button"
+      onclick="showSection('welcome-section')"
       data-i18n="common.back">رجوع</button>
 
     <div class="section-heading">
-      <h2 data-i18n="store.register">تسجيل متجر</h2>
-      <p>انضم إلى NAYZKO</p>
+      <h2 data-i18n="page.storeRegistration">تسجيل متجر جديد</h2>
+      <p data-i18n="page.registerDescription">
+        انضم إلى NAYZKO وابدأ عرض منتجات متجرك.
+      </p>
     </div>
 
     <form id="registration-form">
       <div class="form-grid">
+
         <div class="field">
-          <label data-i18n="store.storeName">اسم المتجر</label>
-          <input id="store-name" required maxlength="100">
+          <label data-i18n="page.storeName">اسم المتجر</label>
+          <input id="store-name" type="text" maxlength="100" required>
         </div>
 
         <div class="field">
-          <label data-i18n="auth.email">البريد الإلكتروني</label>
+          <label data-i18n="page.email">البريد الإلكتروني</label>
           <input id="store-email" type="email" required>
         </div>
 
         <div class="field">
-          <label data-i18n="auth.password">كلمة المرور</label>
-          <input id="store-password" type="password" required minlength="6">
+          <label data-i18n="page.password">كلمة المرور</label>
+          <input id="store-password" type="password"
+            minlength="6" required>
         </div>
 
         <div class="field">
-          <label data-i18n="store.phone">رقم الهاتف</label>
+          <label data-i18n="page.phone">رقم الهاتف</label>
           <input id="store-phone" type="tel" required>
         </div>
 
         <div class="field">
-          <label data-i18n="store.governorate">الولاية</label>
+          <label data-i18n="page.governorate">الولاية</label>
           <select id="store-governorate" required>
-            <option value="">اختر الولاية</option>
-            <option>تونس</option>
-            <option>أريانة</option>
-            <option>بن عروس</option>
-            <option>منوبة</option>
-            <option>نابل</option>
-            <option>زغوان</option>
-            <option>بنزرت</option>
-            <option>باجة</option>
-            <option>جندوبة</option>
-            <option>الكاف</option>
-            <option>سليانة</option>
-            <option>سوسة</option>
-            <option>المنستير</option>
-            <option>المهدية</option>
-            <option>صفاقس</option>
-            <option>القيروان</option>
-            <option>القصرين</option>
-            <option>سيدي بوزيد</option>
-            <option>قابس</option>
-            <option>مدنين</option>
-            <option>تطاوين</option>
-            <option>قفصة</option>
-            <option>توزر</option>
-            <option>قبلي</option>
+            <option value="" data-i18n="page.chooseGovernorate">اختر الولاية</option>
+            <option value="تونس">تونس</option>
+            <option value="أريانة">أريانة</option>
+            <option value="بن عروس">بن عروس</option>
+            <option value="منوبة">منوبة</option>
+            <option value="نابل">نابل</option>
+            <option value="زغوان">زغوان</option>
+            <option value="بنزرت">بنزرت</option>
+            <option value="باجة">باجة</option>
+            <option value="جندوبة">جندوبة</option>
+            <option value="الكاف">الكاف</option>
+            <option value="سليانة">سليانة</option>
+            <option value="سوسة">سوسة</option>
+            <option value="المنستير">المنستير</option>
+            <option value="المهدية">المهدية</option>
+            <option value="صفاقس">صفاقس</option>
+            <option value="القيروان">القيروان</option>
+            <option value="القصرين">القصرين</option>
+            <option value="سيدي بوزيد">سيدي بوزيد</option>
+            <option value="قابس">قابس</option>
+            <option value="مدنين">مدنين</option>
+            <option value="تطاوين">تطاوين</option>
+            <option value="قفصة">قفصة</option>
+            <option value="توزر">توزر</option>
+            <option value="قبلي">قبلي</option>
           </select>
         </div>
 
         <div class="field full">
-          <label data-i18n="common.description">وصف المتجر</label>
+          <label data-i18n="page.storeDescriptionLabel">نبذة عن المتجر</label>
           <textarea id="store-description" maxlength="1000"></textarea>
         </div>
 
         <div class="full">
-          <button id="register-button" class="gold-button" type="submit"
-            data-i18n="auth.signUp">إرسال طلب التسجيل</button>
+          <button id="register-button" class="gold-button"
+            type="submit" data-i18n="page.sendRequest">
+            إرسال طلب التسجيل
+          </button>
           <div id="registration-status" class="status" role="status"></div>
         </div>
+
       </div>
     </form>
   </div>
 </section>
 
 <section id="buyer-section" class="section hidden">
+
   <div class="section-heading">
-    <h2 data-i18n="home.featured">اكتشف المنتجات</h2>
-    <p>قارن واكتشف اختياراتك من المتاجر التونسية.</p>
+    <h2 data-i18n="page.buyerTitle">اكتشف المنتجات</h2>
+    <p data-i18n="page.buyerSubtitle">
+      قارن واكتشف اختياراتك من المتاجر التونسية.
+    </p>
   </div>
 
   <div class="filters">
-    <input id="search" type="search" placeholder="ابحث عن منتج...">
+
+    <input id="search" type="search"
+      data-i18n-placeholder="page.searchPlaceholder"
+      placeholder="ابحث عن منتج...">
 
     <select id="category">
-      <option value="">كل الفئات</option>
-      <option value="نساء">نساء</option>
-      <option value="رجال">رجال</option>
-      <option value="أطفال">أطفال</option>
+      <option value="" data-i18n="home.all">الكل</option>
+      <option value="نساء" data-i18n="home.women">نساء</option>
+      <option value="رجال" data-i18n="home.men">رجال</option>
+      <option value="أطفال" data-i18n="home.children">أطفال</option>
     </select>
 
     <select id="condition">
-      <option value="">كل الحالات</option>
-      <option value="جديد">جديد</option>
-      <option value="مستعمل">مستعمل</option>
+      <option value="" data-i18n="page.allConditions">كل الحالات</option>
+      <option value="جديد" data-i18n="home.new">جديد</option>
+      <option value="مستعمل" data-i18n="home.used">مستعمل</option>
     </select>
 
     <select id="sort">
-      <option value="">الترتيب</option>
-      <option value="asc">السعر: من الأقل</option>
-      <option value="desc">السعر: من الأعلى</option>
+      <option value="" data-i18n="page.sort">الترتيب</option>
+      <option value="asc" data-i18n="page.lowestPrice">السعر: من الأقل</option>
+      <option value="desc" data-i18n="page.highestPrice">السعر: من الأعلى</option>
     </select>
+
   </div>
 
-  <div id="status" class="status"></div>
+  <div id="status" class="status" role="status"></div>
   <div id="products" class="products"></div>
+
 </section>
 
 </main>
 
 <footer>
   <div class="logo">NAYZKO</div>
-  <p>FASHION IS AN EXPERIENCE</p>
+  <p data-i18n="page.footer">الأزياء تجربة متكاملة</p>
   <p>© NAYZKO - Tunisia</p>
 </footer>
 
 <script>
+"use strict";
+
 const db = window.NAYZKO_DB;
 let allProducts = [];
 
+function translate(key,fallback){
+  const value = window.t ? window.t(key) : "";
+  return value && value !== key ? value : fallback;
+}
+
 function showSection(id){
-  ["welcome-section","register-section","buyer-section"].forEach(sectionId=>{
-    document.getElementById(sectionId).classList.toggle("hidden",sectionId!==id);
+  const sections = [
+    "welcome-section",
+    "register-section",
+    "buyer-section"
+  ];
+
+  sections.forEach(sectionId=>{
+    document.getElementById(sectionId)
+      .classList.toggle("hidden",sectionId !== id);
   });
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -468,32 +560,61 @@ function validHttpUrl(value){
   }
 }
 
+function localizedCategory(value){
+  const lang = window.NAYZKO_LANGUAGE || "ar";
+
+  const translations = {
+    "نساء":{fr:"Femmes",en:"Women"},
+    "رجال":{fr:"Hommes",en:"Men"},
+    "أطفال":{fr:"Enfants",en:"Children"},
+    "جديد":{fr:"Neuf",en:"New"},
+    "مستعمل":{fr:"Occasion",en:"Second-hand"}
+  };
+
+  return translations[value]?.[lang] || value || "";
+}
+
 async function loadProducts(){
   const status = document.getElementById("status");
   const container = document.getElementById("products");
 
-  status.textContent = window.t("common.loading") || "جاري تحميل المنتجات...";
+  status.className = "status";
+  status.textContent = translate(
+    "page.loadingProducts",
+    "جارٍ تحميل المنتجات..."
+  );
+
   container.replaceChildren();
 
-  if(!db){
-    status.textContent = "تعذر الاتصال بقاعدة البيانات.";
+  if(!db || !window.NAYZKO_PRODUCTS){
+    status.textContent = translate(
+      "page.databaseError",
+      "تعذر الاتصال بقاعدة البيانات."
+    );
     return;
   }
 
-  const {data,error} = await window.NAYZKO_PRODUCTS.getActive();
+  try{
+    const {data,error} = await window.NAYZKO_PRODUCTS.getActive();
 
-  if(error){
-    console.error(error);
-    status.textContent = "حدث خطأ أثناء تحميل المنتجات.";
-    return;
+    if(error) throw error;
+
+    allProducts = data || [];
+    renderProducts();
+
+  }catch(error){
+    console.error("NAYZKO products:",error);
+    status.textContent = translate(
+      "page.loadingError",
+      "حدث خطأ أثناء تحميل المنتجات."
+    );
   }
-
-  allProducts = data || [];
-  renderProducts();
 }
 
 function renderProducts(){
-  const term = document.getElementById("search").value.trim().toLowerCase();
+  const term = document.getElementById("search").value
+    .trim().toLowerCase();
+
   const category = document.getElementById("category").value;
   const condition = document.getElementById("condition").value;
   const sort = document.getElementById("sort").value;
@@ -504,21 +625,38 @@ function renderProducts(){
     const nameEn = safeText(product.name_en).toLowerCase();
 
     return (
-      (!term || name.includes(term) || nameFr.includes(term) || nameEn.includes(term)) &&
+      (!term ||
+        name.includes(term) ||
+        nameFr.includes(term) ||
+        nameEn.includes(term)
+      ) &&
       (!category || product.category === category) &&
       (!condition || product.condition === condition)
     );
   });
 
-  if(sort === "asc") list.sort((a,b)=>Number(a.price)-Number(b.price));
-  if(sort === "desc") list.sort((a,b)=>Number(b.price)-Number(a.price));
+  if(sort === "asc"){
+    list.sort((a,b)=>Number(a.price)-Number(b.price));
+  }
+
+  if(sort === "desc"){
+    list.sort((a,b)=>Number(b.price)-Number(a.price));
+  }
 
   const container = document.getElementById("products");
   const status = document.getElementById("status");
+
   container.replaceChildren();
+  status.className = "status";
 
   if(!list.length){
-    status.textContent = window.t("home.noProducts") || "لا توجد منتجات مطابقة حالياً.";
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = translate(
+      "page.noMatchingProducts",
+      "لا توجد منتجات مطابقة حالياً."
+    );
+    container.appendChild(empty);
     return;
   }
 
@@ -536,11 +674,15 @@ function renderProducts(){
       image.src = product.image_url;
       image.alt = safeText(product.name);
       image.loading = "lazy";
+
+      image.onerror = ()=>{
+        image.remove();
+        imageBox.textContent = "NAYZKO";
+      };
+
       imageBox.appendChild(image);
     }else{
       imageBox.textContent = "NAYZKO";
-      imageBox.style.color = "var(--gold)";
-      imageBox.style.fontSize = "25px";
     }
 
     const info = document.createElement("div");
@@ -548,8 +690,8 @@ function renderProducts(){
 
     const title = document.createElement("h3");
     title.textContent = window.getLocalizedProductField
-      ? window.getLocalizedProductField(product,"name") || product.name || "منتج"
-      : product.name || "منتج";
+      ? window.getLocalizedProductField(product,"name") || product.name || "NAYZKO"
+      : product.name || "NAYZKO";
 
     const price = document.createElement("div");
     price.className = "product-price";
@@ -557,10 +699,11 @@ function renderProducts(){
 
     const details = document.createElement("p");
     const storeName = product.stores?.name || product.store_name || "";
+
     details.textContent = [
       storeName,
-      product.category,
-      product.condition,
+      localizedCategory(product.category),
+      localizedCategory(product.condition),
       product.governorate
     ].filter(Boolean).join(" • ");
 
@@ -572,7 +715,7 @@ function renderProducts(){
       link.href = product.product_url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "زيارة المتجر";
+      link.textContent = translate("page.visitStore","زيارة المتجر");
       info.appendChild(link);
     }
 
@@ -581,14 +724,21 @@ function renderProducts(){
   });
 }
 
-document.getElementById("registration-form").addEventListener("submit",async event=>{
+document.getElementById("registration-form")
+.addEventListener("submit",async event=>{
   event.preventDefault();
 
   const button = document.getElementById("register-button");
   const status = document.getElementById("registration-status");
 
+  status.className = "status";
+
   if(!window.NAYZKO_AUTH){
-    status.textContent = "تعذر الاتصال بخدمة التسجيل.";
+    status.classList.add("error");
+    status.textContent = translate(
+      "page.databaseError",
+      "تعذر الاتصال بقاعدة البيانات."
+    );
     return;
   }
 
@@ -600,12 +750,16 @@ document.getElementById("registration-form").addEventListener("submit",async eve
   const description = document.getElementById("store-description").value.trim();
 
   if(!storeName || !email || !password || !phone || !governorate){
-    status.textContent = "يرجى ملء جميع البيانات المطلوبة.";
+    status.classList.add("error");
+    status.textContent = translate(
+      "page.requiredFields",
+      "يرجى ملء جميع البيانات المطلوبة."
+    );
     return;
   }
 
   button.disabled = true;
-  button.textContent = "جاري إرسال الطلب...";
+  button.textContent = translate("messages.checking","جارٍ التحقق...");
 
   try{
     const {data,error} = await window.NAYZKO_AUTH.register(
@@ -622,44 +776,109 @@ document.getElementById("registration-form").addEventListener("submit",async eve
 
     if(error) throw error;
 
-    status.textContent = data?.user?.identities?.length === 0
-      ? "هذا البريد مسجل بالفعل. جرّب بريداً آخر."
-      : "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة.";
+    if(data?.user?.identities?.length === 0){
+      status.classList.add("error");
+      status.textContent = translate(
+        "page.existingEmail",
+        "هذا البريد مسجل بالفعل. جرّب بريداً آخر."
+      );
+    }else{
+      status.classList.add("success");
+      status.textContent = translate(
+        "page.registrationSuccess",
+        "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة."
+      );
 
-    document.getElementById("registration-form").reset();
+      document.getElementById("registration-form").reset();
+    }
 
   }catch(error){
-    console.error(error);
-    status.textContent = error.message || "تعذر التسجيل. حاول مرة أخرى.";
+    console.error("NAYZKO registration:",error);
+    status.classList.add("error");
+    status.textContent = error.message || translate(
+      "page.registrationError",
+      "تعذر التسجيل. حاول مرة أخرى."
+    );
+
   }finally{
     button.disabled = false;
-    button.textContent = window.t("auth.signUp") || "إرسال طلب التسجيل";
+    button.textContent = translate("messages.checking","جارٍ التحقق...");
+    
+  try {
+    const {data,error} = await window.NAYZKO_AUTH.register(
+      email,
+      password,
+      {
+        account_type: "store",
+        store_name: storeName,
+        phone,
+        governorate,
+        description
+      }
+    );
+
+    if(error) throw error;
+
+    if(data?.user?.identities?.length === 0) {
+      status.className = "status error";
+      status.textContent = translate(
+        "page.existingEmail",
+        "هذا البريد مسجل بالفعل. جرّب بريداً آخر."
+      );
+    } else {
+      status.className = "status success";
+      status.textContent = translate(
+        "page.registrationSuccess",
+        "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة."
+      );
+
+      document.getElementById("registration-form").reset();
+    }
+
+  } catch(error) {
+    console.error("NAYZKO registration:", error);
+    status.className = "status error";
+    status.textContent = error.message || translate(
+      "page.registrationError",
+      "تعذر التسجيل. حاول مرة أخرى."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = translate(
+      "page.sendRequest",
+      "إرسال طلب التسجيل"
+    );
   }
 });
 
-["search","category","condition","sort"].forEach(id=>{
-  document.getElementById(id).addEventListener("input",renderProducts);
-  document.getElementById(id).addEventListener("change",renderProducts);
+["search","category","condition","sort"].forEach(id => {
+  const element = document.getElementById(id);
+  element.addEventListener("input", renderProducts);
+  element.addEventListener("change", renderProducts);
 });
 
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded", () => {
   const language = localStorage.getItem("nayzko_language") || "ar";
-  document.getElementById("language").value = language;
 
-  if(window.setNayzkoLanguage){
+  if(window.setNayzkoLanguage) {
     window.setNayzkoLanguage(language);
   }
+
+  document.getElementById("language").value = language;
 });
 
-window.addEventListener("nayzko-language-changed",()=>{
+window.addEventListener("nayzko-language-changed", () => {
   const language = window.NAYZKO_LANGUAGE || "ar";
   document.getElementById("language").value = language;
-  if(!document.getElementById("buyer-section").classList.contains("hidden")){
+
+  if(!document.getElementById("buyer-section").classList.contains("hidden")) {
     renderProducts();
   }
 });
 </script>
 
-</body>  
+</body>
 </html>
-      
+
+  
