@@ -585,6 +585,31 @@ footer .logo{font-size:25px}
     animation:none;
   }
 }
+.product-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    120deg,
+    transparent 30%,
+    #ead4a015 50%,
+    transparent 70%
+  );
+  transform:translateX(-100%);
+  transition:transform .8s ease;
+  pointer-events:none;
+  z-index:2;
+}
+
+.product-card:hover::before{
+  transform:translateX(100%);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .product-card::before{
+    transition:none;
+  }
+  }
 </style>
 </head>
 
