@@ -69,7 +69,10 @@ async function login(){
     email: document.getElementById("email").value.trim(),
     password: document.getElementById("password").value
   });
-
+  if(error){
+    status.textContent = "تعذر تسجيل الدخول: " + error.message;
+    return;
+  }
   const {data:userData} = await db.auth.getUser();
 
   const {data:store,error:storeError} = await db
