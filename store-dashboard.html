@@ -89,17 +89,34 @@ h1,h2{text-align:center}
 <main>
 
 <h1>NAYZKO</h1>
-<h2>لوحة تحكم المتجر</h2>
+<h2 id="dashboard-title">لوحة تحكم المتجر</h2>
 
 <section id="login-section">
-  <input id="email" type="email" placeholder="البريد الإلكتروني">
-  <input id="password" type="password" placeholder="كلمة المرور">
+  <input
+    id="email"
+    type="email"
+    placeholder="البريد الإلكتروني"
+    data-ar="البريد الإلكتروني"
+    data-fr="Adresse e-mail"
+    data-en="Email address"
+  >
 
-  <button id="login-button" type="button" onclick="login()">
+  <input
+    id="password"
+    type="password"
+    placeholder="كلمة المرور"
+    data-ar="كلمة المرور"
+    data-fr="Mot de passe"
+    data-en="Password"
+  >
+
+  <button id="login-button" type="button" onclick="login()"
+    data-ar="تسجيل الدخول"
+    data-fr="Se connecter"
+    data-en="Log in">
     تسجيل الدخول
   </button>
 </section>
-
 <section id="dashboard" hidden>
 
   <h2>إضافة منتج جديد</h2>
