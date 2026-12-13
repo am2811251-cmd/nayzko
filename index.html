@@ -800,9 +800,16 @@ document.getElementById("registration-form")
       "تعذر التسجيل. حاول مرة أخرى."
     );
 
+
   }finally{
     button.disabled = false;
-    button.textContent = translate("messages.checking","جارٍ التحقق...");
+    button.textContent = translate(
+      "page.sendRequest",
+      "إرسال طلب التسجيل"
+    );
+  }
+});
+  
     
   try {
     const {data,error} = await window.NAYZKO_AUTH.register(
