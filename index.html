@@ -310,7 +310,7 @@ function renderProducts(){
     name.textContent =
      currentLang === "fr" ? (p.name_fr || p.name) :
      currentLang === "en" ? (p.name_en || p.name) :
-   p.name;
+
     const price = document.createElement("div");
     price.className = "price";
     price.textContent = Number(p.price).toFixed(2) + " د.ت";
