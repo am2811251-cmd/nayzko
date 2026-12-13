@@ -48,7 +48,26 @@ footer{text-align:center;padding:25px;color:#777}
 <p id="tagline">اكتشف، قارن، واختر السعر الأفضل</p>
 </header>
 
+
 <main>
+
+<section id="welcome-screen" style="text-align:center;padding:35px 15px;background:white;border-radius:15px;margin-bottom:20px">
+  <h2>مرحباً بك في NAYZKO</h2>
+  <p>من أنت؟ اختر طريقة الدخول إلى منصتنا</p>
+
+  <div style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px">
+
+    <button onclick="chooseRole('store')" style="padding:18px 30px;font-size:17px">
+      🏪 أنا صاحب متجر
+    </button>
+
+    <button onclick="chooseRole('buyer')" style="padding:18px 30px;font-size:17px">
+      🛍️ أنا مشتري
+    </button>
+
+  </div>
+ </section>
+ 
 <section id="store-registration">
 <h2 id="register-title">تسجيل متجر جديد</h2>
 <input id="store-name" placeholder="اسم المتجر">
@@ -102,6 +121,10 @@ const productsBox = document.getElementById("products");
 
 const translations = {
 ar:{
+welcomeTitle:"مرحباً بك في NAYZKO",
+welcomeDescription:"من أنت؟ اختر طريقة الدخول إلى منصتنا",
+storeChoice:"🏪 أنا صاحب متجر",
+buyerChoice:"🛍️ أنا مشتري",
 tagline:"اكتشف، قارن، واختر السعر الأفضل",
 search:"ابحث عن الملابس...",
 all:"كل الفئات",women:"نساء",men:"رجال",children:"أطفال",
@@ -121,6 +144,10 @@ registerError:"تعذر إنشاء الحساب: ",
 registerSuccess:"تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة."
 },
 fr:{
+welcomeTitle:"Bienvenue chez NAYZKO",
+welcomeDescription:"Qui êtes-vous ? Choisissez votre accès",
+storeChoice:"🏪 Je suis propriétaire d'un magasin",
+buyerChoice:"🛍️ Je suis acheteur",
 tagline:"Découvrez, comparez et choisissez le meilleur prix",
 search:"Rechercher des vêtements...",
 all:"Toutes les catégories",women:"Femmes",men:"Hommes",children:"Enfants",
@@ -140,6 +167,10 @@ registerError:"Impossible de créer le compte : ",
 registerSuccess:"Compte créé ! Vérifiez votre e-mail. Votre demande est en attente de validation."
 },
 en:{
+welcomeTitle:"Welcome to NAYZKO",
+welcomeDescription:"Who are you? Choose how to enter",
+storeChoice:"🏪 I am a store owner",
+buyerChoice:"🛍️ I am a buyer",
 tagline:"Discover, compare and choose the best price",
 search:"Search for clothes...",
 all:"All categories",women:"Women",men:"Men",children:"Children",
