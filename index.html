@@ -279,7 +279,11 @@ function renderProducts(){
   const sort = document.getElementById("sort").value;
 
   let list = allProducts.filter(p =>
-    (p.name || "").toLowerCase().includes(term) &&
+    (
+  (p.name || "") + " " +
+  (p.name_fr || "") + " " +
+  (p.name_en || "")
+).toLowerCase().includes(term)
     (!category || p.category === category) &&
     (!condition || p.condition === condition)
   );
