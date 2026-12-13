@@ -52,21 +52,23 @@ footer{text-align:center;padding:25px;color:#777}
 
 
 <section id="welcome-screen" style="text-align:center;padding:35px 15px;background:white;border-radius:15px;margin-bottom:20px">
-  <h2>مرحباً بك في NAYZKO</h2>
-  <p>من أنت؟ اختر طريقة الدخول إلى منصتنا</p>
+
+  <h2 id="welcome-title">مرحباً بك في NAYZKO</h2>
+
+  <p id="welcome-description">من أنت؟ اختر طريقة الدخول إلى منصتنا</p>
 
   <div style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px">
 
-    <button onclick="chooseRole('store')" style="padding:18px 30px;font-size:17px">
+    <button id="store-choice" onclick="chooseRole('store')" style="padding:18px 30px;font-size:17px">
       🏪 أنا صاحب متجر
     </button>
 
-    <button onclick="chooseRole('buyer')" style="padding:18px 30px;font-size:17px">
+    <button id="buyer-choice" onclick="chooseRole('buyer')" style="padding:18px 30px;font-size:17px">
       🛍️ أنا مشتري
     </button>
 
   </div>
- </section>
+</section>
  
 <section id="store-registration">
 <h2 id="register-title">تسجيل متجر جديد</h2>
