@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,16 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAYZKO | مقارنة أسعار الملابس</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f6f6;color:#222;font-family:Arial,sans-serif}
 header{background:#171717;color:white;padding:24px 16px;text-align:center}
-header h1{font-size:32px;letter-spacing:2px;margin:0}
+header h1{font-size:34px;letter-spacing:2px;margin:0}
 header p{color:#ddd}
 main{max-width:1050px;margin:auto;padding:18px}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+input,textarea,select,button{
+padding:12px;border:1px solid #ddd;border-radius:8px;
+font-size:15px;font-family:Arial,sans-serif
+}
+input,textarea{width:100%;margin:5px 0}
+button{background:#171717;color:white;border:0;cursor:pointer}
+.search{width:100%;padding:14px;font-size:16px}
 .filters{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
-select{padding:11px;border:1px solid #ddd;border-radius:8px;background:white}
 #products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 .card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 9px #0001}
 .card img{width:100%;height:190px;object-fit:cover;background:#eee}
@@ -22,12 +29,13 @@ select{padding:11px;border:1px solid #ddd;border-radius:8px;background:white}
 .price{font-size:21px;font-weight:bold;color:#16734b}
 .store{color:#777;font-size:14px}
 .card a{display:block;text-align:center;background:#171717;color:white;padding:11px;text-decoration:none;border-radius:7px;margin-top:10px}
-#status{text-align:center;padding:20px;color:#666}
+#status,#register-status{text-align:center;padding:12px;color:#666}
+#store-registration{background:white;padding:16px;border-radius:12px;margin-bottom:20px}
 footer{text-align:center;padding:25px;color:#777}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div style="text-align:left;margin-bottom:10px">
 <select id="language" onchange="changeLanguage()">
@@ -41,44 +49,27 @@ footer{text-align:center;padding:25px;color:#777}
 </header>
 
 <main>
- 
 <section id="store-registration">
-  <h2 id="register-title">تسجيل متجر جديد</h2>
-
-  <input id="store-name" placeholder="اسم المتجر" required>
-
-  <input id="store-email" type="email"
-    placeholder="البريد الإلكتروني" required>
-
-  <input id="store-password" type="password"
-    placeholder="كلمة المرور (8 أحرف على الأقل)"
-    minlength="8" required>
-
-  <input id="store-phone" type="tel"
-    placeholder="رقم الهاتف">
-
-  <input id="store-governorate"
-    placeholder="الولاية">
-
-  <textarea id="store-description"
-    placeholder="عرّف بمتجرك"></textarea>
-
-  <button type="button" onclick="registerStore()">
-    إنشاء حساب وإرسال طلب التسجيل
-  </button>
-
-  <p id="register-status"></p>
+<h2 id="register-title">تسجيل متجر جديد</h2>
+<input id="store-name" placeholder="اسم المتجر">
+<input id="store-email" type="email" placeholder="البريد الإلكتروني">
+<input id="store-password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)">
+<input id="store-phone" type="tel" placeholder="رقم الهاتف">
+<input id="store-governorate" placeholder="الولاية">
+<textarea id="store-description" placeholder="عرّف بمتجرك"></textarea>
+<button type="button" onclick="registerStore()">إنشاء حساب وإرسال طلب التسجيل</button>
+<p id="register-status"></p>
 </section>
- 
+
 <input id="search" class="search" placeholder="ابحث عن الملابس...">
 
 <div class="filters">
 <select id="category">
-  <option value="">كل الفئات</option>
-  <option value="نساء">نساء</option>
-  <option value="رجال">رجال</option>
-  <option value="أطفال">أطفال</option>
-</select>>
+<option value="">كل الفئات</option>
+<option value="نساء">نساء</option>
+<option value="رجال">رجال</option>
+<option value="أطفال">أطفال</option>
+</select>
 
 <select id="condition">
 <option value="">جديدة ومستعملة</option>
@@ -96,295 +87,247 @@ footer{text-align:center;padding:25px;color:#777}
 <div id="products"></div>
 </main>
 
-<footer>
-NAYZKO © 2026 — منصة مقارنة أسعار الملابس في تونس
-</footer>
+<footer>NAYZKO © 2026 — منصة مقارنة أسعار الملابس في تونس</footer>
 
 <script>
-const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
+const SUPABASE_URL = "ضع_رابط_Supabase_هنا";
+const SUPABASE_KEY = "ضع_المفتاح_العام_هنا";
+
 let db = null;
 let allProducts = [];
+let currentLang = "ar";
 
 const statusBox = document.getElementById("status");
 const productsBox = document.getElementById("products");
 
+const translations = {
+ar:{
+tagline:"اكتشف، قارن، واختر السعر الأفضل",
+search:"ابحث عن الملابس...",
+all:"كل الفئات",women:"نساء",men:"رجال",children:"أطفال",
+conditions:"جديدة ومستعملة",new:"جديدة",used:"مستعملة",
+cheap:"الأرخص أولًا",expensive:"الأغلى أولًا",
+empty:"لا توجد منتجات حاليًا.",store:"المتجر: ",
+unknown:"غير محدد",visit:"زيارة المتجر",
+registerTitle:"تسجيل متجر جديد",storeName:"اسم المتجر",
+email:"البريد الإلكتروني",password:"كلمة المرور (8 أحرف على الأقل)",
+phone:"رقم الهاتف",governorate:"الولاية",
+description:"عرّف بمتجرك",
+registerButton:"إنشاء حساب وإرسال طلب التسجيل",
+required:"يرجى إدخال اسم المتجر والبريد وكلمة مرور من 8 أحرف على الأقل.",
+loading:"انتظري تحميل الموقع ثم أعيدي المحاولة.",
+creating:"جارٍ إنشاء الحساب...",
+registerError:"تعذر إنشاء الحساب: ",
+registerSuccess:"تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة."
+},
+fr:{
+tagline:"Découvrez, comparez et choisissez le meilleur prix",
+search:"Rechercher des vêtements...",
+all:"Toutes les catégories",women:"Femmes",men:"Hommes",children:"Enfants",
+conditions:"Neuf et occasion",new:"Neuf",used:"Occasion",
+cheap:"Prix croissant",expensive:"Prix décroissant",
+empty:"Aucun produit pour le moment.",store:"Magasin : ",
+unknown:"Non précisé",visit:"Visiter le magasin",
+registerTitle:"Inscrire un nouveau magasin",storeName:"Nom du magasin",
+email:"Adresse e-mail",password:"Mot de passe (8 caractères minimum)",
+phone:"Numéro de téléphone",governorate:"Gouvernorat",
+description:"Présentez votre magasin",
+registerButton:"Créer un compte et envoyer la demande",
+required:"Veuillez saisir le nom du magasin, l'e-mail et un mot de passe d'au moins 8 caractères.",
+loading:"Veuillez attendre le chargement du site et réessayer.",
+creating:"Création du compte en cours...",
+registerError:"Impossible de créer le compte : ",
+registerSuccess:"Compte créé ! Vérifiez votre e-mail. Votre demande est en attente de validation."
+},
+en:{
+tagline:"Discover, compare and choose the best price",
+search:"Search for clothes...",
+all:"All categories",women:"Women",men:"Men",children:"Children",
+conditions:"New and used",new:"New",used:"Used",
+cheap:"Lowest price first",expensive:"Highest price first",
+empty:"No products available.",store:"Store: ",
+unknown:"Not specified",visit:"Visit store",
+registerTitle:"Register a new store",storeName:"Store name",
+email:"Email address",password:"Password (at least 8 characters)",
+phone:"Phone number",governorate:"Governorate",
+description:"Describe your store",
+registerButton:"Create account and submit registration",
+required:"Please enter the store name, email, and a password of at least 8 characters.",
+loading:"Please wait for the website to load and try again.",
+creating:"Creating your account...",
+registerError:"Unable to create account: ",
+registerSuccess:"Account created! Check your email. Your request is awaiting review."
+}
+};
+
 async function loadProducts(){
-  if(SUPABASE_URL.includes("ضع_") || SUPABASE_KEY.includes("ضع_")){
-    statusBox.textContent = "أضف رابط Supabase والمفتاح العام لإظهار المنتجات.";
-    return;
-  }
-
-  db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-  const {data,error} = await db
-    .from("products")
-    .select("*")
-    .eq("active",true);
+try{
+if(SUPABASE_URL.includes("ضع_") || SUPABASE_KEY.includes("ضع_")){
+statusBox.textContent="يرجى إضافة رابط Supabase والمفتاح العام.";
+return;
+}
+if(!window.supabase){
+statusBox.textContent="تعذر تحميل مكتبة الاتصال بقاعدة البيانات.";
+return;
+}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const {data,error}=await db.from("products")
+.select("*,stores(name)")
+.eq("active",true);
 
 if(error){
-    statusBox.textContent = "خطأ في قاعدة البيانات: " + error.message;
-    return;
+statusBox.textContent="خطأ في قاعدة البيانات: "+error.message;
+return;
 }
-
-  allProducts = data || [];
-  renderProducts();
+allProducts=data||[];
+renderProducts();
+}catch(error){
+statusBox.textContent="حدث خطأ أثناء تحميل المنتجات: "+error.message;
 }
-
-
-const translations = {
-  ar: {
-    tagline: "اكتشف، قارن، واختر السعر الأفضل",
-    search: "ابحث عن الملابس...",
-    all: "كل الفئات",
-    women: "نساء",
-    men: "رجال",
-    children: "أطفال",
-    conditions: "جديدة ومستعملة",
-    new: "جديدة",
-    used: "مستعملة",
-    cheap: "الأرخص أولًا",
-    expensive: "الأغلى أولًا",
-    empty: "لا توجد منتجات حاليًا.",
-    store: "المتجر: ",
-    unknown: "غير محدد",
-    visit: "زيارة المتجر",
-    registerTitle: "تسجيل متجر جديد",
-    storeName: "اسم المتجر",
-    email: "البريد الإلكتروني",
-    password: "كلمة المرور (8 أحرف على الأقل)",
-    phone: "رقم الهاتف",
-    governorate: "الولاية",
-    description: "عرّف بمتجرك",
-    registerButton: "إنشاء حساب وإرسال طلب التسجيل",
-    required: "يرجى إدخال اسم المتجر والبريد وكلمة مرور من 8 أحرف على الأقل.",
-    loading: "انتظري تحميل الموقع ثم أعيدي المحاولة.",
-    creating: "جارٍ إنشاء الحساب...",
-    registerError: "تعذر إنشاء الحساب: ",
-    registerSuccess: "تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة."
-  },
-
-  fr: {
-    tagline: "Découvrez, comparez et choisissez le meilleur prix",
-    search: "Rechercher des vêtements...",
-    all: "Toutes les catégories",
-    women: "Femmes",
-    men: "Hommes",
-    children: "Enfants",
-    conditions: "Neuf et occasion",
-    new: "Neuf",
-    used: "Occasion",
-    cheap: "Prix croissant",
-    expensive: "Prix décroissant",
-    empty: "Aucun produit pour le moment.",
-    store: "Magasin : ",
-    unknown: "Non précisé",
-    visit: "Visiter le magasin",
-    registerTitle: "Inscrire un nouveau magasin",
-    storeName: "Nom du magasin",
-    email: "Adresse e-mail",
-    password: "Mot de passe (8 caractères minimum)",
-    phone: "Numéro de téléphone",
-    governorate: "Gouvernorat",
-    description: "Présentez votre magasin",
-    registerButton: "Créer un compte et envoyer la demande",
-    required: "Veuillez saisir le nom du magasin, l'e-mail et un mot de passe d'au moins 8 caractères.",
-    loading: "Veuillez attendre le chargement du site et réessayer.",
-    creating: "Création du compte en cours...",
-    registerError: "Impossible de créer le compte : ",
-    registerSuccess: "Compte créé ! Vérifiez votre e-mail pour le confirmer. Votre demande est en attente de validation."
-  },
-
-  en: {
-    tagline: "Discover, compare and choose the best price",
-    search: "Search for clothes...",
-    all: "All categories",
-    women: "Women",
-    men: "Men",
-    children: "Children",
-    conditions: "New and used",
-    new: "New",
-    used: "Used",
-    cheap: "Lowest price first",
-    expensive: "Highest price first",
-    empty: "No products available.",
-    store: "Store: ",
-    unknown: "Not specified",
-    visit: "Visit store",
-    registerTitle: "Register a new store",
-    storeName: "Store name",
-    email: "Email address",
-    password: "Password (at least 8 characters)",
-    phone: "Phone number",
-    governorate: "Governorate",
-    description: "Describe your store",
-    registerButton: "Create account and submit registration",
-    required: "Please enter the store name, email, and a password of at least 8 characters.",
-    loading: "Please wait for the website to load and try again.",
-    creating: "Creating your account...",
-    registerError: "Unable to create account: ",
-    registerSuccess: "Account created! Check your email to confirm it. Your store request is awaiting review."
-  }
-};
-     
-
-let currentLang = "ar";
-
-
-function changeLanguage() {
-  currentLang = document.getElementById("language").value;
-  const t = translations[currentLang];
-
-  document.documentElement.lang = currentLang;
-  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
-
-  document.getElementById("tagline").textContent = t.tagline;
-  document.getElementById("search").placeholder = t.search;
-
-  document.getElementById("register-title").textContent = t.registerTitle;
-  document.getElementById("store-name").placeholder = t.storeName;
-  document.getElementById("store-email").placeholder = t.email;
-  document.getElementById("store-password").placeholder = t.password;
-  document.getElementById("store-phone").placeholder = t.phone;
-  document.getElementById("store-governorate").placeholder = t.governorate;
-  document.getElementById("store-description").placeholder = t.description;
-
-  document.querySelector("#store-registration button").textContent =
-    t.registerButton;
-
-const labels = {
-  category: [t.all, t.women, t.men, t.children],
-  condition: [t.conditions, t.new, t.used],
-  sort: [t.cheap, t.expensive]
-};
-
-Object.keys(labels).forEach(id => {
-  const select = document.getElementById(id);
-
-  Array.from(select.options).forEach((option, i) => {
-    if (labels[id][i] !== undefined) {
-      option.textContent = labels[id][i];
-    }
-  });
-});
-
-  renderProducts();
 }
  
-  
 function renderProducts(){
-  const term = document.getElementById("search").value.toLowerCase();
-  const category = document.getElementById("category").value;
-  const condition = document.getElementById("condition").value;
-  const sort = document.getElementById("sort").value;
+const term=document.getElementById("search").value.toLowerCase();
+const category=document.getElementById("category").value;
+const condition=document.getElementById("condition").value;
+const sort=document.getElementById("sort").value;
 
-  let list = allProducts.filter(p =>
-    (
-  (p.name || "") + " " +
-  (p.name_fr || "") + " " +
-  (p.name_en || "")
-).toLowerCase().includes(term) &&
-(!category || p.category === category) &&
-    (!condition || p.condition === condition)
-  );
-
-  list.sort((a,b) => sort === "asc" ? a.price-b.price : b.price-a.price);
-
-  productsBox.innerHTML = "";
-  statusBox.textContent = list.length ? "" : translations[currentLang].empty;
-  list.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "card";
-
-    const img = document.createElement("img");
-    img.src = p.image_url || "";
-    img.alt = p.name || "منتج";
-    img.onerror = () => img.style.display = "none";
-
-    const info = document.createElement("div");
-    info.className = "info";
-
-    const name = document.createElement("h3");
-    console.log("اللغة المختارة:", currentLang);
-    console.log("ترجمة المنتج:", p.name_fr, p.name_en);
-    name.textContent =
-    name.textContent =
-      currentLang === "fr" ? (p.name_fr || p.name) :
-      currentLang === "en" ? (p.name_en || p.name) :
-      p.name;
-
-    const price = document.createElement("div");
-    price.className = "price";
-    price.textContent = Number(p.price).toFixed(2) + " د.ت";
-
-    const store = document.createElement("p");
-    store.className = "store";
-    store.textContent = translations[currentLang].store +
-  (p.stores?.name || translations[currentLang].unknown);
-    const link = document.createElement("a");
-    link.textContent = translations[currentLang].visit;
-    link.href = p.product_url || "#";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    info.append(name,price,store,link);
-    card.append(img,info);
-    productsBox.append(card);
-  });
-}
-
-["search","category","condition","sort"].forEach(id => {
-  document.getElementById(id).addEventListener("input",renderProducts);
+let list=allProducts.filter(p=>{
+const names=(p.name||"")+" "+(p.name_fr||"")+" "+(p.name_en||"");
+return names.toLowerCase().includes(term)&&
+(!category||p.category===category)&&
+(!condition||p.condition===condition);
 });
 
+list.sort((a,b)=>sort==="asc"?Number(a.price)-Number(b.price):Number(b.price)-Number(a.price));
 
-async function registerStore() {
-  const status = document.getElementById("register-status");
-  const t = translations[currentLang];
+productsBox.innerHTML="";
+statusBox.textContent=list.length?"":translations[currentLang].empty;
 
-  const storeName = document.getElementById("store-name").value.trim();
-  const email = document.getElementById("store-email").value.trim();
-  const password = document.getElementById("store-password").value;
-  const phone = document.getElementById("store-phone").value.trim();
-  const governorate = document.getElementById("store-governorate").value.trim();
-  const description = document.getElementById("store-description").value.trim();
+list.forEach(p=>{
+const card=document.createElement("article");
+card.className="card";
 
-  if (!storeName || !email || password.length < 8) {
-    status.textContent = t.required;
-    return;
-  }
+const img=document.createElement("img");
+img.src=p.image_url||"";
+img.alt=p.name||"";
+img.onerror=()=>img.style.display="none";
 
-  if (!db) {
-    status.textContent = t.loading;
-    return;
-  }
+const info=document.createElement("div");
+info.className="info";
 
-  status.textContent = t.creating;
+const name=document.createElement("h3");
+name.textContent=currentLang==="fr"?(p.name_fr||p.name):
+currentLang==="en"?(p.name_en||p.name):p.name;
 
-  const { data, error } = await db.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      data: {
-        account_type: "store",
-        store_name: storeName,
-        phone: phone,
-        governorate: governorate,
-        description: description
-      }
-    }
-  });
+const price=document.createElement("div");
+price.className="price";
+price.textContent=Number(p.price).toFixed(2)+" د.ت";
 
-  if (error) {
-    status.textContent = t.registerError + error.message;
-    return;
-  }
+const store=document.createElement("p");
+store.className="store";
+store.textContent=translations[currentLang].store+
+(p.stores?.name||translations[currentLang].unknown);
 
-  status.textContent = t.registerSuccess;
+const link=document.createElement("a");
+link.textContent=translations[currentLang].visit;
+link.href=p.product_url||"#";
+link.target="_blank";
+link.rel="noopener noreferrer";
+
+info.append(name,price,store,link);
+card.append(img,info);
+productsBox.append(card);
+});
 }
- 
- 
+
+function changeLanguage(){
+currentLang=document.getElementById("language").value;
+const t=translations[currentLang];
+
+document.documentElement.lang=currentLang;
+document.documentElement.dir=currentLang==="ar"?"rtl":"ltr";
+
+document.getElementById("tagline").textContent=t.tagline;
+document.getElementById("search").placeholder=t.search;
+document.getElementById("register-title").textContent=t.registerTitle;
+document.getElementById("store-name").placeholder=t.storeName;
+document.getElementById("store-email").placeholder=t.email;
+document.getElementById("store-password").placeholder=t.password;
+document.getElementById("store-phone").placeholder=t.phone;
+document.getElementById("store-governorate").placeholder=t.governorate;
+document.getElementById("store-description").placeholder=t.description;
+document.querySelector("#store-registration button").textContent=t.registerButton;
+
+const labels={
+category:[t.all,t.women,t.men,t.children],
+condition:[t.conditions,t.new,t.used],
+sort:[t.cheap,t.expensive]
+};
+
+Object.keys(labels).forEach(id=>{
+Array.from(document.getElementById(id).options).forEach((option,i)=>{
+if(labels[id][i]!==undefined)option.textContent=labels[id][i];
+});
+});
+
+renderProducts();
+}
+
+async function registerStore(){
+const status=document.getElementById("register-status");
+const t=translations[currentLang];
+
+const storeName=document.getElementById("store-name").value.trim();
+const email=document.getElementById("store-email").value.trim();
+const password=document.getElementById("store-password").value;
+const phone=document.getElementById("store-phone").value.trim();
+const governorate=document.getElementById("store-governorate").value.trim();
+const description=document.getElementById("store-description").value.trim();
+
+if(!storeName||!email||password.length<8){
+status.textContent=t.required;
+return;
+}
+
+if(!db){
+status.textContent=t.loading;
+return;
+}
+
+status.textContent=t.creating;
+
+try{
+const {error}=await db.auth.signUp({
+email:email,
+password:password,
+options:{
+data:{
+account_type:"store",
+store_name:storeName,
+phone:phone,
+governorate:governorate,
+description:description
+}
+}
+});
+
+if(error){
+status.textContent=t.registerError+error.message;
+return;
+}
+
+status.textContent=t.registerSuccess;
+}catch(error){
+status.textContent=t.registerError+error.message;
+}
+}
+
+["search","category","condition","sort"].forEach(id=>{
+document.getElementById(id).addEventListener("input",renderProducts);
+});
+
 loadProducts();
 </script>
 </body>
- </html>
+</html>
