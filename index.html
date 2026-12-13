@@ -529,6 +529,36 @@ footer .logo{font-size:25px}
   filter:blur(90px);
   pointer-events:none;
   }
+@media(max-width:600px){
+  #products{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    padding:12px 0 25px;
+  }
+
+  .product-image{
+    height:180px;
+  }
+
+  .product-info{
+    padding:13px;
+  }
+
+  .product-info h3{
+    font-size:15px;
+  }
+
+  .product-price{
+    font-size:20px;
+  }
+
+  .product-link{
+    display:block;
+    text-align:center;
+    padding:10px 7px;
+    font-size:13px;
+  }
+      }
 </style>
 </head>
 
