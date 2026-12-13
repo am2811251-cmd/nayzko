@@ -116,8 +116,8 @@ async function translateName(name,from,to){
 }
 
 async function addProduct(){
-  status.textContent="جارٍ تجهيز المنتج وترجمته...";
-
+  const status = document.getElementById("status");
+  status.textContent = "جارٍ تجهيز المنتج وترجمته...";
   const name=document.getElementById("name").value.trim();
   const language=document.getElementById("language").value;
   const price=Number(document.getElementById("price").value);
