@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -337,10 +336,9 @@ footer .logo{font-size:25px}
 <section class="hero">
   <div class="eyebrow" data-i18n="page.eyebrow">عالم الأزياء</div>
   <h1 data-i18n="page.heroTitle">اكتشف عالم الأناقة</h1>
-  <p data-i18n="home.subtitle">
-    اكتشف وقارن أسعار الملابس في تونس
-  </p>
-  <button class="gold-button" onclick="showSection('welcome-section')"
+  <p data-i18n="home.subtitle">اكتشف وقارن أسعار الملابس في تونس</p>
+  <button class="gold-button"
+    onclick="showSection('welcome-section')"
     data-i18n="home.discover">اكتشف المنتجات</button>
 </section>
 
@@ -355,7 +353,6 @@ footer .logo{font-size:25px}
   </div>
 
   <div class="roles">
-
     <article class="role-card">
       <div class="symbol">♛</div>
       <h3 data-i18n="home.store">أنا صاحب متجر</h3>
@@ -376,13 +373,11 @@ footer .logo{font-size:25px}
       <button class="gold-button" onclick="openBuyer()"
         data-i18n="home.discover">اكتشف المنتجات</button>
     </article>
-
   </div>
 </section>
 
 <section id="register-section" class="section hidden">
   <div class="panel">
-
     <button class="back-button"
       onclick="showSection('welcome-section')"
       data-i18n="common.back">رجوع</button>
@@ -409,8 +404,7 @@ footer .logo{font-size:25px}
 
         <div class="field">
           <label data-i18n="page.password">كلمة المرور</label>
-          <input id="store-password" type="password"
-            minlength="6" required>
+          <input id="store-password" type="password" minlength="6" required>
         </div>
 
         <div class="field">
@@ -465,9 +459,8 @@ footer .logo{font-size:25px}
       </div>
     </form>
   </div>
-</section>
-
-<section id="buyer-section" class="section hidden">
+  </section>
+  <section id="buyer-section" class="section hidden">
 
   <div class="section-heading">
     <h2 data-i18n="page.buyerTitle">اكتشف المنتجات</h2>
@@ -477,7 +470,6 @@ footer .logo{font-size:25px}
   </div>
 
   <div class="filters">
-
     <input id="search" type="search"
       data-i18n-placeholder="page.searchPlaceholder"
       placeholder="ابحث عن منتج...">
@@ -500,7 +492,6 @@ footer .logo{font-size:25px}
       <option value="asc" data-i18n="page.lowestPrice">السعر: من الأقل</option>
       <option value="desc" data-i18n="page.highestPrice">السعر: من الأعلى</option>
     </select>
-
   </div>
 
   <div id="status" class="status" role="status"></div>
@@ -522,59 +513,59 @@ footer .logo{font-size:25px}
 const db = window.NAYZKO_DB;
 let allProducts = [];
 
-function translate(key,fallback){
+function translate(key, fallback) {
   const value = window.t ? window.t(key) : "";
   return value && value !== key ? value : fallback;
 }
 
-function showSection(id){
+function showSection(id) {
   const sections = [
     "welcome-section",
     "register-section",
     "buyer-section"
   ];
 
-  sections.forEach(sectionId=>{
-    document.getElementById(sectionId)
-      .classList.toggle("hidden",sectionId !== id);
+  sections.forEach(sectionId => {
+    const section = document.getElementById(sectionId);
+    section.classList.toggle("hidden", sectionId !== id);
   });
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function openBuyer(){
+async function openBuyer() {
   showSection("buyer-section");
   await loadProducts();
 }
 
-function safeText(value){
+function safeText(value) {
   return String(value ?? "");
 }
 
-function validHttpUrl(value){
-  try{
+function validHttpUrl(value) {
+  try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:";
-  }catch{
+  } catch {
     return false;
   }
 }
 
-function localizedCategory(value){
+function localizedCategory(value) {
   const lang = window.NAYZKO_LANGUAGE || "ar";
 
   const translations = {
-    "نساء":{fr:"Femmes",en:"Women"},
-    "رجال":{fr:"Hommes",en:"Men"},
-    "أطفال":{fr:"Enfants",en:"Children"},
-    "جديد":{fr:"Neuf",en:"New"},
-    "مستعمل":{fr:"Occasion",en:"Second-hand"}
+    "نساء": { fr: "Femmes", en: "Women" },
+    "رجال": { fr: "Hommes", en: "Men" },
+    "أطفال": { fr: "Enfants", en: "Children" },
+    "جديد": { fr: "Neuf", en: "New" },
+    "مستعمل": { fr: "Occasion", en: "Second-hand" }
   };
 
   return translations[value]?.[lang] || value || "";
 }
 
-async function loadProducts(){
+async function loadProducts() {
   const status = document.getElementById("status");
   const container = document.getElementById("products");
 
@@ -586,7 +577,7 @@ async function loadProducts(){
 
   container.replaceChildren();
 
-  if(!db || !window.NAYZKO_PRODUCTS){
+  if (!db || !window.NAYZKO_PRODUCTS) {
     status.textContent = translate(
       "page.databaseError",
       "تعذر الاتصال بقاعدة البيانات."
@@ -594,16 +585,18 @@ async function loadProducts(){
     return;
   }
 
-  try{
-    const {data,error} = await window.NAYZKO_PRODUCTS.getActive();
+  try {
+    const { data, error } =
+      await window.NAYZKO_PRODUCTS.getActive();
 
-    if(error) throw error;
+    if (error) throw error;
 
     allProducts = data || [];
     renderProducts();
 
-  }catch(error){
-    console.error("NAYZKO products:",error);
+  } catch (error) {
+    console.error("NAYZKO products:", error);
+
     status.textContent = translate(
       "page.loadingError",
       "حدث خطأ أثناء تحميل المنتجات."
@@ -611,15 +604,15 @@ async function loadProducts(){
   }
 }
 
-function renderProducts(){
-  const term = document.getElementById("search").value
-    .trim().toLowerCase();
+function renderProducts() {
+  const term = document.getElementById("search")
+    .value.trim().toLowerCase();
 
   const category = document.getElementById("category").value;
   const condition = document.getElementById("condition").value;
   const sort = document.getElementById("sort").value;
 
-  let list = allProducts.filter(product=>{
+  let list = allProducts.filter(product => {
     const name = safeText(product.name).toLowerCase();
     const nameFr = safeText(product.name_fr).toLowerCase();
     const nameEn = safeText(product.name_en).toLowerCase();
@@ -635,12 +628,12 @@ function renderProducts(){
     );
   });
 
-  if(sort === "asc"){
-    list.sort((a,b)=>Number(a.price)-Number(b.price));
+  if (sort === "asc") {
+    list.sort((a, b) => Number(a.price) - Number(b.price));
   }
 
-  if(sort === "desc"){
-    list.sort((a,b)=>Number(b.price)-Number(a.price));
+  if (sort === "desc") {
+    list.sort((a, b) => Number(b.price) - Number(a.price));
   }
 
   const container = document.getElementById("products");
@@ -649,39 +642,40 @@ function renderProducts(){
   container.replaceChildren();
   status.className = "status";
 
-  if(!list.length){
+  if (!list.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
     empty.textContent = translate(
       "page.noMatchingProducts",
       "لا توجد منتجات مطابقة حالياً."
     );
+
     container.appendChild(empty);
     return;
   }
 
   status.textContent = "";
 
-  list.forEach(product=>{
+  list.forEach(product => {
     const card = document.createElement("article");
     card.className = "product-card";
 
     const imageBox = document.createElement("div");
     imageBox.className = "product-image";
 
-    if(validHttpUrl(product.image_url)){
+    if (validHttpUrl(product.image_url)) {
       const image = document.createElement("img");
       image.src = product.image_url;
       image.alt = safeText(product.name);
       image.loading = "lazy";
 
-      image.onerror = ()=>{
+      image.onerror = () => {
         image.remove();
         imageBox.textContent = "NAYZKO";
       };
 
       imageBox.appendChild(image);
-    }else{
+    } else {
       imageBox.textContent = "NAYZKO";
     }
 
@@ -689,8 +683,10 @@ function renderProducts(){
     info.className = "product-info";
 
     const title = document.createElement("h3");
+
     title.textContent = window.getLocalizedProductField
-      ? window.getLocalizedProductField(product,"name") || product.name || "NAYZKO"
+      ? window.getLocalizedProductField(product, "name") ||
+        product.name || "NAYZKO"
       : product.name || "NAYZKO";
 
     const price = document.createElement("div");
@@ -698,7 +694,8 @@ function renderProducts(){
     price.textContent = `${safeText(product.price)} TND`;
 
     const details = document.createElement("p");
-    const storeName = product.stores?.name || product.store_name || "";
+    const storeName = product.stores?.name ||
+      product.store_name || "";
 
     details.textContent = [
       storeName,
@@ -707,25 +704,31 @@ function renderProducts(){
       product.governorate
     ].filter(Boolean).join(" • ");
 
-    info.append(title,price,details);
+    info.append(title, price, details);
 
-    if(validHttpUrl(product.product_url)){
+    if (validHttpUrl(product.product_url)) {
       const link = document.createElement("a");
       link.className = "product-link";
       link.href = product.product_url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = translate("page.visitStore","زيارة المتجر");
+      link.textContent = translate(
+        "page.visitStore",
+        "زيارة المتجر"
+      );
+
       info.appendChild(link);
     }
 
-    card.append(imageBox,info);
+    card.append(imageBox, info);
     container.appendChild(card);
   });
 }
 
+/* STORE REGISTRATION */
+
 document.getElementById("registration-form")
-.addEventListener("submit",async event=>{
+.addEventListener("submit", async event => {
   event.preventDefault();
 
   const button = document.getElementById("register-button");
@@ -733,7 +736,7 @@ document.getElementById("registration-form")
 
   status.className = "status";
 
-  if(!window.NAYZKO_AUTH){
+  if (!window.NAYZKO_AUTH) {
     status.classList.add("error");
     status.textContent = translate(
       "page.databaseError",
@@ -749,7 +752,7 @@ document.getElementById("registration-form")
   const governorate = document.getElementById("store-governorate").value;
   const description = document.getElementById("store-description").value.trim();
 
-  if(!storeName || !email || !password || !phone || !governorate){
+  if (!storeName || !email || !password || !phone || !governorate) {
     status.classList.add("error");
     status.textContent = translate(
       "page.requiredFields",
@@ -759,60 +762,13 @@ document.getElementById("registration-form")
   }
 
   button.disabled = true;
-  button.textContent = translate("messages.checking","جارٍ التحقق...");
+  button.textContent = translate(
+    "messages.checking",
+    "جارٍ التحقق..."
+  );
 
-  try{
-    const {data,error} = await window.NAYZKO_AUTH.register(
-      email,
-      password,
-      {
-        account_type:"store",
-        store_name:storeName,
-        phone,
-        governorate,
-        description
-      }
-    );
-
-    if(error) throw error;
-
-    if(data?.user?.identities?.length === 0){
-      status.classList.add("error");
-      status.textContent = translate(
-        "page.existingEmail",
-        "هذا البريد مسجل بالفعل. جرّب بريداً آخر."
-      );
-    }else{
-      status.classList.add("success");
-      status.textContent = translate(
-        "page.registrationSuccess",
-        "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة."
-      );
-
-      document.getElementById("registration-form").reset();
-    }
-
-  }catch(error){
-    console.error("NAYZKO registration:",error);
-    status.classList.add("error");
-    status.textContent = error.message || translate(
-      "page.registrationError",
-      "تعذر التسجيل. حاول مرة أخرى."
-    );
-
-
-  }finally{
-    button.disabled = false;
-    button.textContent = translate(
-      "page.sendRequest",
-      "إرسال طلب التسجيل"
-    );
-  }
-});
-  
-    
   try {
-    const {data,error} = await window.NAYZKO_AUTH.register(
+    const { data, error } = await window.NAYZKO_AUTH.register(
       email,
       password,
       {
@@ -824,16 +780,16 @@ document.getElementById("registration-form")
       }
     );
 
-    if(error) throw error;
+    if (error) throw error;
 
-    if(data?.user?.identities?.length === 0) {
-      status.className = "status error";
+    if (data?.user?.identities?.length === 0) {
+      status.classList.add("error");
       status.textContent = translate(
         "page.existingEmail",
         "هذا البريد مسجل بالفعل. جرّب بريداً آخر."
       );
     } else {
-      status.className = "status success";
+      status.classList.add("success");
       status.textContent = translate(
         "page.registrationSuccess",
         "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة."
@@ -842,9 +798,9 @@ document.getElementById("registration-form")
       document.getElementById("registration-form").reset();
     }
 
-  } catch(error) {
+  } catch (error) {
     console.error("NAYZKO registration:", error);
-    status.className = "status error";
+    status.classList.add("error");
     status.textContent = error.message || translate(
       "page.registrationError",
       "تعذر التسجيل. حاول مرة أخرى."
@@ -859,16 +815,22 @@ document.getElementById("registration-form")
   }
 });
 
-["search","category","condition","sort"].forEach(id => {
+/* FILTERS */
+
+["search", "category", "condition", "sort"].forEach(id => {
   const element = document.getElementById(id);
+
   element.addEventListener("input", renderProducts);
   element.addEventListener("change", renderProducts);
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const language = localStorage.getItem("nayzko_language") || "ar";
+/* LANGUAGE */
 
-  if(window.setNayzkoLanguage) {
+document.addEventListener("DOMContentLoaded", () => {
+  const language =
+    localStorage.getItem("nayzko_language") || "ar";
+
+  if (window.setNayzkoLanguage) {
     window.setNayzkoLanguage(language);
   }
 
@@ -877,15 +839,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 window.addEventListener("nayzko-language-changed", () => {
   const language = window.NAYZKO_LANGUAGE || "ar";
+
   document.getElementById("language").value = language;
 
-  if(!document.getElementById("buyer-section").classList.contains("hidden")) {
+  if (!document.getElementById("buyer-section")
+    .classList.contains("hidden")) {
     renderProducts();
   }
 });
 </script>
 
 </body>
-</html>
-
-  
+  </html>
