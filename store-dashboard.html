@@ -600,7 +600,27 @@ async function translateOldProducts(){
 
   }
 
- }
+}
+function changeDashboardLanguage(lang){
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+  document.querySelectorAll("[data-ar]").forEach(element => {
+
+    const translation = element.getAttribute("data-" + lang);
+
+    if(!translation) return;
+
+    if(element.tagName === "INPUT"){
+      element.placeholder = translation;
+    } else {
+      element.textContent = translation;
+    }
+
+  });
+
+}
 </script>
 </body>
 </html>
