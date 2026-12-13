@@ -130,6 +130,7 @@ if(error){
   renderProducts();
 }
 
+
 const translations = {
   ar: {
     tagline: "اكتشف، قارن، واختر السعر الأفضل",
@@ -146,8 +147,22 @@ const translations = {
     empty: "لا توجد منتجات حاليًا.",
     store: "المتجر: ",
     unknown: "غير محدد",
-    visit: "زيارة المتجر"
+    visit: "زيارة المتجر",
+    registerTitle: "تسجيل متجر جديد",
+    storeName: "اسم المتجر",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور (8 أحرف على الأقل)",
+    phone: "رقم الهاتف",
+    governorate: "الولاية",
+    description: "عرّف بمتجرك",
+    registerButton: "إنشاء حساب وإرسال طلب التسجيل",
+    required: "يرجى إدخال اسم المتجر والبريد وكلمة مرور من 8 أحرف على الأقل.",
+    loading: "انتظري تحميل الموقع ثم أعيدي المحاولة.",
+    creating: "جارٍ إنشاء الحساب...",
+    registerError: "تعذر إنشاء الحساب: ",
+    registerSuccess: "تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة."
   },
+
   fr: {
     tagline: "Découvrez, comparez et choisissez le meilleur prix",
     search: "Rechercher des vêtements...",
@@ -163,8 +178,22 @@ const translations = {
     empty: "Aucun produit pour le moment.",
     store: "Magasin : ",
     unknown: "Non précisé",
-    visit: "Visiter le magasin"
+    visit: "Visiter le magasin",
+    registerTitle: "Inscrire un nouveau magasin",
+    storeName: "Nom du magasin",
+    email: "Adresse e-mail",
+    password: "Mot de passe (8 caractères minimum)",
+    phone: "Numéro de téléphone",
+    governorate: "Gouvernorat",
+    description: "Présentez votre magasin",
+    registerButton: "Créer un compte et envoyer la demande",
+    required: "Veuillez saisir le nom du magasin, l'e-mail et un mot de passe d'au moins 8 caractères.",
+    loading: "Veuillez attendre le chargement du site et réessayer.",
+    creating: "Création du compte en cours...",
+    registerError: "Impossible de créer le compte : ",
+    registerSuccess: "Compte créé ! Vérifiez votre e-mail pour le confirmer. Votre demande est en attente de validation."
   },
+
   en: {
     tagline: "Discover, compare and choose the best price",
     search: "Search for clothes...",
@@ -180,18 +209,47 @@ const translations = {
     empty: "No products available.",
     store: "Store: ",
     unknown: "Not specified",
-    visit: "Visit store"
+    visit: "Visit store",
+    registerTitle: "Register a new store",
+    storeName: "Store name",
+    email: "Email address",
+    password: "Password (at least 8 characters)",
+    phone: "Phone number",
+    governorate: "Governorate",
+    description: "Describe your store",
+    registerButton: "Create account and submit registration",
+    required: "Please enter the store name, email, and a password of at least 8 characters.",
+    loading: "Please wait for the website to load and try again.",
+    creating: "Creating your account...",
+    registerError: "Unable to create account: ",
+    registerSuccess: "Account created! Check your email to confirm it. Your store request is awaiting review."
   }
 };
+     
 
 let currentLang = "ar";
+
 
 function changeLanguage() {
   currentLang = document.getElementById("language").value;
   const t = translations[currentLang];
 
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
   document.getElementById("tagline").textContent = t.tagline;
   document.getElementById("search").placeholder = t.search;
+
+  document.getElementById("register-title").textContent = t.registerTitle;
+  document.getElementById("store-name").placeholder = t.storeName;
+  document.getElementById("store-email").placeholder = t.email;
+  document.getElementById("store-password").placeholder = t.password;
+  document.getElementById("store-phone").placeholder = t.phone;
+  document.getElementById("store-governorate").placeholder = t.governorate;
+  document.getElementById("store-description").placeholder = t.description;
+
+  document.querySelector("#store-registration button").textContent =
+    t.registerButton;
 
   const labels = {
     category: [t.all, t.women, t.men, t.children],
@@ -208,6 +266,7 @@ function changeLanguage() {
 
   renderProducts();
 }
+ 
   
 function renderProducts(){
   const term = document.getElementById("search").value.toLowerCase();
@@ -264,8 +323,10 @@ function renderProducts(){
   document.getElementById(id).addEventListener("input",renderProducts);
 });
 
+
 async function registerStore() {
   const status = document.getElementById("register-status");
+  const t = translations[currentLang];
 
   const storeName = document.getElementById("store-name").value.trim();
   const email = document.getElementById("store-email").value.trim();
@@ -275,16 +336,16 @@ async function registerStore() {
   const description = document.getElementById("store-description").value.trim();
 
   if (!storeName || !email || password.length < 8) {
-    status.textContent = "يرجى إدخال اسم المتجر والبريد وكلمة مرور من 8 أحرف على الأقل.";
+    status.textContent = t.required;
     return;
   }
 
   if (!db) {
-    status.textContent = "انتظري تحميل الموقع ثم أعيدي المحاولة.";
+    status.textContent = t.loading;
     return;
   }
 
-  status.textContent = "جارٍ إنشاء الحساب...";
+  status.textContent = t.creating;
 
   const { data, error } = await db.auth.signUp({
     email: email,
@@ -301,13 +362,13 @@ async function registerStore() {
   });
 
   if (error) {
-    status.textContent = "تعذر إنشاء الحساب: " + error.message;
+    status.textContent = t.registerError + error.message;
     return;
   }
 
-  status.textContent =
-    "تم إنشاء الحساب! تحققي من بريدك الإلكتروني لتأكيده. طلب متجرك في انتظار المراجعة.";
- }
+  status.textContent = t.registerSuccess;
+}
+ 
  
 loadProducts();
 </script>
