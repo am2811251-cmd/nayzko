@@ -129,7 +129,12 @@ async function loadMyProducts(){
   if(error){
     box.textContent = "خطأ في تحميل المنتجات: " + error.message;
     return;
-  }
+}
+
+if(!products || products.length === 0){
+    box.textContent = "لا توجد منتجات مرتبطة بمتجرك حالياً.";
+    return;
+}
 
   box.innerHTML = "";
 
