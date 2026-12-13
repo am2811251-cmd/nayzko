@@ -252,18 +252,21 @@ function changeLanguage() {
   document.querySelector("#store-registration button").textContent =
     t.registerButton;
 
-  const labels = {
-    category: [t.all, t.women, t.men, t.children],
-    condition: [t.conditions, t.new, t.used],
-    sort: [t.cheap, t.expensive]
-  };
+const labels = {
+  category: [t.all, t.women, t.men, t.children],
+  condition: [t.conditions, t.new, t.used],
+  sort: [t.cheap, t.expensive]
+};
 
-  Object.keys(labels).forEach(id => {
-    const select = document.getElementById(id);
-    labels[id].forEach((label, i) => {
-      if (select.options[i]) select.options[i].textContent = label;
-    });
+Object.keys(labels).forEach(id => {
+  const select = document.getElementById(id);
+
+  Array.from(select.options).forEach((option, i) => {
+    if (labels[id][i] !== undefined) {
+      option.textContent = labels[id][i];
+    }
   });
+});
 
   renderProducts();
 }
