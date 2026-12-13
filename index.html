@@ -379,6 +379,44 @@ footer .logo{font-size:25px}
   transform:rotate(-7deg) scale(1.08);
   box-shadow:0 0 30px #c6a15b45;
   }
+.role-card{
+  isolation:isolate;
+  box-shadow:0 10px 35px #0008;
+}
+
+.role-card::after{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:inherit;
+  background:linear-gradient(
+    125deg,
+    transparent 20%,
+    #ead4a055 50%,
+    transparent 80%
+  );
+  opacity:0;
+  z-index:-1;
+  transition:opacity .5s ease;
+}
+
+.role-card:hover::after{
+  opacity:1;
+}
+
+.role-card:hover h3{
+  color:#fff0c7;
+  transition:.3s;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .role-card,
+  .role-card::after,
+  .role-card .symbol{
+    transition:none;
+    transform:none;
+  }
+  }
 </style>
 </head>
 
