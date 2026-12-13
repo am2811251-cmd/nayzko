@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAYZKO - لوحة المتجر</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f5f5f5;padding:15px}
+main{max-width:650px;margin:25px auto;background:white;padding:20px;border-radius:12px}
+input,select,textarea,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#222;color:white;cursor:pointer}
+h1,h2{text-align:center}
+#status{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>NAYZKO</h1>
+<h2>لوحة تحكم المتجر</h2>
+
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">تسجيل الدخول</button>
+<button onclick="logout()">تسجيل الخروج</button>
+
+<section id="dashboard" hidden>
+<h2>إضافة منتج جديد</h2>
+<input id="name" placeholder="اسم المنتج">
+<select id="language">
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+<input id="price" type="number" min="0" step="0.01" placeholder="السعر بالدينار">
+<select id="category">
+<option value="نساء">نساء</option>
+<option value="رجال">رجال</option>
+<option value="أطفال">أطفال</option>
+</select>
+<select id="condition">
+<option value="جديد">جديد</option>
+<option value="مستعمل">مستعمل</option>
+</select>
+<input id="image" type="url" placeholder="رابط صورة المنتج">
+<input id="url" type="url" placeholder="رابط المنتج في متجرك">
+<button onclick="addProduct()">إضافة المنتج</button>
+</section>
+
+<p id="status"></p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
+const SUPABASE_KEY = "ضعي هنا المفتاح العام الموجود في index.html";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login(){
+  const {error} = await db.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  });
+
+  if(error){
+    status.textContent="تعذر تسجيل الدخول: "+error.message;
+    return;
+  }
+
+  const {data:userData} = await db.auth.getUser();
+
+  const {data:store,error:storeError} = await db
+    .from("stores")
+    .select("id")
+    .eq("user_id",userData.user.id)
+    .eq("approved",true)
+    .maybeSingle();
+
+  if(storeError || !store){
+    status.textContent="المتجر غير مقبول أو لا توجد صلاحية.";
+    await db.auth.signOut();
+    return;
+  }
+
+  dashboard.hidden=false;
+  status.textContent="تم تسجيل الدخول بنجاح.";
+}
+
+async function logout(){
+  await db.auth.signOut();
+  dashboard.hidden=true;
+  status.textContent="تم تسجيل الخروج.";
+}
+
+async function translateName(name,from,to){
+  const url =
+    "https://api.mymemory.translated.net/get?q="+
+    encodeURIComponent(name)+
+    "&langpair="+from+"|"+to;
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  if(!data.responseData ||
+     data.responseStatus!==200){
+    throw new Error("تعذرت ترجمة اسم المنتج.");
+  }
+
+  return data.responseData.translatedText;
+}
+
+async function addProduct(){
+  status.textContent="جارٍ تجهيز المنتج وترجمته...";
+
+  const name=document.getElementById("name").value.trim();
+  const language=document.getElementById("language").value;
+  const price=Number(document.getElementById("price").value);
+  const category=document.getElementById("category").value;
+  const condition=document.getElementById("condition").value;
+  const image_url=document.getElementById("image").value.trim();
+  const product_url=document.getElementById("url").value.trim();
+
+  if(!name || !Number.isFinite(price) || price<=0){
+    status.textContent="أدخلي اسم المنتج وسعراً صحيحاً.";
+    return;
+  }
+
+  const {data:userData,error:userError}=await db.auth.getUser();
+
+  if(userError || !userData.user){
+    status.textContent="يجب تسجيل الدخول أولاً.";
+    return;
+  }
+
+  const {data:store,error:storeError}=await db
+    .from("stores")
+    .select("id")
+    .eq("user_id",userData.user.id)
+    .eq("approved",true)
+    .maybeSingle();
+
+  if(storeError || !store){
+    status.textContent="لم يتم العثور على متجر مقبول.";
+    return;
+  }
+
+  try{
+    const langs=["ar","fr","en"];
+    const translated={};
+
+    translated[language]=name;
+
+    for(const lang of langs){
+      if(lang!==language){
+        translated[lang]=await translateName(name,language,lang);
+      }
+    }
+
+    const {error}=await db.from("products").insert({
+      name:translated.ar,
+      name_fr:translated.fr,
+      name_en:translated.en,
+      source_language:language,
+      price,
+      category,
+      condition,
+      image_url,
+      product_url,
+      store_id:store.id,
+      active:false
+    });
+
+    if(error) throw error;
+
+    status.textContent="تم إرسال المنتج بنجاح، وهو في انتظار المراجعة.";
+    document.getElementById("name").value="";
+  }catch(error){
+    status.textContent="تعذرت إضافة المنتج: "+error.message;
+  }
+}
+</script>
+</body>
+  </html>
+  
