@@ -283,8 +283,8 @@ function renderProducts(){
   (p.name || "") + " " +
   (p.name_fr || "") + " " +
   (p.name_en || "")
-).toLowerCase().includes(term)
-    (!category || p.category === category) &&
+).toLowerCase().includes(term) &&
+(!category || p.category === category) &&
     (!condition || p.condition === condition)
   );
 
@@ -308,8 +308,10 @@ function renderProducts(){
     console.log("اللغة المختارة:", currentLang);
     console.log("ترجمة المنتج:", p.name_fr, p.name_en);
     name.textContent =
-     currentLang === "fr" ? (p.name_fr || p.name) :
-     currentLang === "en" ? (p.name_en || p.name) :
+    name.textContent =
+      currentLang === "fr" ? (p.name_fr || p.name) :
+      currentLang === "en" ? (p.name_en || p.name) :
+      p.name;
 
     const price = document.createElement("div");
     price.className = "price";
