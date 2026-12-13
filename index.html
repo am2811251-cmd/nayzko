@@ -438,6 +438,33 @@ footer .logo{font-size:25px}
     background-position:200% center;
   }
  } 
+.hero{
+  background:
+    radial-gradient(
+      ellipse at 80% 20%,
+      #8b263855,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 15% 90%,
+      #c6a15b20,
+      transparent 40%
+    ),
+    linear-gradient(120deg,#090909,#160d0f 65%,#090909);
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  width:350px;
+  height:350px;
+  right:55%;
+  top:20%;
+  border-radius:50%;
+  background:#c6a15b12;
+  filter:blur(90px);
+  pointer-events:none;
+  }
 </style>
 </head>
 
