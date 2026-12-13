@@ -400,3 +400,137 @@ window.getLocalizedProductField = function(product, field) {
 document.addEventListener("DOMContentLoaded", function() {
   window.setNayzkoLanguage(window.NAYZKO_LANGUAGE);
 });
+
+/* =====================================
+   NAYZKO - EXTRA PAGE TRANSLATIONS
+===================================== */
+
+const NAYZKO_EXTRA_TRANSLATIONS = {
+  ar: {
+    page: {
+      eyebrow: "عالم الأزياء",
+      heroTitle: "اكتشف عالم الأناقة",
+      welcome: "مرحباً بك في NAYZKO",
+      welcomeText: "تجربة جديدة لاكتشاف الملابس ومقارنة الأسعار في تونس.",
+      storeDescription: "سجّل متجرك وأضف منتجاتك لتصل إلى مزيد من المشترين.",
+      buyerDescription: "اكتشف الملابس وقارن المنتجات والأسعار بين المتاجر.",
+      registerDescription: "انضم إلى NAYZKO وابدأ عرض منتجات متجرك.",
+      alreadyAccount: "هل لديك حساب بالفعل؟",
+      storeRegistration: "تسجيل متجر جديد",
+      storeName: "اسم المتجر",
+      email: "البريد الإلكتروني",
+      password: "كلمة المرور",
+      phone: "رقم الهاتف",
+      governorate: "الولاية",
+      chooseGovernorate: "اختر الولاية",
+      storeDescriptionLabel: "نبذة عن المتجر",
+      sendRequest: "إرسال طلب التسجيل",
+      buyerTitle: "اكتشف المنتجات",
+      buyerSubtitle: "قارن واكتشف اختياراتك من المتاجر التونسية.",
+      searchPlaceholder: "ابحث عن منتج...",
+      allCategories: "كل الفئات",
+      allConditions: "كل الحالات",
+      sort: "الترتيب",
+      lowestPrice: "السعر: من الأقل",
+      highestPrice: "السعر: من الأعلى",
+      visitStore: "زيارة المتجر",
+      loadingProducts: "جارٍ تحميل المنتجات...",
+      noMatchingProducts: "لا توجد منتجات مطابقة حالياً.",
+      databaseError: "تعذر الاتصال بقاعدة البيانات.",
+      loadingError: "حدث خطأ أثناء تحميل المنتجات.",
+      registrationSuccess: "تم إرسال طلب التسجيل. تحقق من بريدك الإلكتروني لتأكيد الحساب، ثم انتظر مراجعة الإدارة.",
+      registrationError: "تعذر التسجيل. حاول مرة أخرى.",
+      requiredFields: "يرجى ملء جميع البيانات المطلوبة.",
+      existingEmail: "هذا البريد مسجل بالفعل. جرّب بريداً آخر.",
+      footer: "الأزياء تجربة متكاملة"
+    }
+  },
+
+  fr: {
+    page: {
+      eyebrow: "L'univers de la mode",
+      heroTitle: "Découvrez l'univers de l'élégance",
+      welcome: "Bienvenue chez NAYZKO",
+      welcomeText: "Une nouvelle expérience pour découvrir les vêtements et comparer les prix en Tunisie.",
+      storeDescription: "Inscrivez votre magasin et présentez vos produits à davantage d'acheteurs.",
+      buyerDescription: "Découvrez les vêtements et comparez les produits et les prix entre magasins.",
+      registerDescription: "Rejoignez NAYZKO et commencez à présenter les produits de votre magasin.",
+      alreadyAccount: "Vous avez déjà un compte ?",
+      storeRegistration: "Inscrire un nouveau magasin",
+      storeName: "Nom du magasin",
+      email: "Adresse e-mail",
+      password: "Mot de passe",
+      phone: "Numéro de téléphone",
+      governorate: "Gouvernorat",
+      chooseGovernorate: "Choisir un gouvernorat",
+      storeDescriptionLabel: "Présentation du magasin",
+      sendRequest: "Envoyer la demande d'inscription",
+      buyerTitle: "Découvrir les produits",
+      buyerSubtitle: "Comparez et découvrez les offres des magasins tunisiens.",
+      searchPlaceholder: "Rechercher un produit...",
+      allCategories: "Toutes les catégories",
+      allConditions: "Tous les états",
+      sort: "Trier",
+      lowestPrice: "Prix : du moins cher au plus cher",
+      highestPrice: "Prix : du plus cher au moins cher",
+      visitStore: "Visiter le magasin",
+      loadingProducts: "Chargement des produits...",
+      noMatchingProducts: "Aucun produit correspondant pour le moment.",
+      databaseError: "Connexion à la base de données impossible.",
+      loadingError: "Une erreur est survenue lors du chargement des produits.",
+      registrationSuccess: "Votre demande a été envoyée. Vérifiez votre e-mail pour confirmer votre compte, puis attendez l'approbation de l'administration.",
+      registrationError: "Inscription impossible. Veuillez réessayer.",
+      requiredFields: "Veuillez remplir tous les champs obligatoires.",
+      existingEmail: "Cette adresse e-mail est déjà utilisée. Essayez-en une autre.",
+      footer: "La mode est une expérience"
+    }
+  },
+
+  en: {
+    page: {
+      eyebrow: "The World of Fashion",
+      heroTitle: "Discover the World of Elegance",
+      welcome: "Welcome to NAYZKO",
+      welcomeText: "A new experience to discover clothing and compare prices in Tunisia.",
+      storeDescription: "Register your store and showcase your products to more buyers.",
+      buyerDescription: "Discover clothing and compare products and prices across stores.",
+      registerDescription: "Join NAYZKO and start showcasing your store's products.",
+      alreadyAccount: "Already have an account?",
+      storeRegistration: "Register a New Store",
+      storeName: "Store name",
+      email: "Email address",
+      password: "Password",
+      phone: "Phone number",
+      governorate: "Governorate",
+      chooseGovernorate: "Choose a governorate",
+      storeDescriptionLabel: "About the store",
+      sendRequest: "Submit registration request",
+      buyerTitle: "Discover Products",
+      buyerSubtitle: "Compare and discover products from Tunisian stores.",
+      searchPlaceholder: "Search for a product...",
+      allCategories: "All categories",
+      allConditions: "All conditions",
+      sort: "Sort by",
+      lowestPrice: "Price: Low to High",
+      highestPrice: "Price: High to Low",
+      visitStore: "Visit store",
+      loadingProducts: "Loading products...",
+      noMatchingProducts: "No matching products available right now.",
+      databaseError: "Unable to connect to the database.",
+      loadingError: "An error occurred while loading products.",
+      registrationSuccess: "Your registration request has been sent. Check your email to confirm your account, then wait for admin approval.",
+      registrationError: "Registration failed. Please try again.",
+      requiredFields: "Please fill in all required fields.",
+      existingEmail: "This email is already registered. Try another email.",
+      footer: "Fashion is an experience"
+    }
+  }
+};
+
+Object.keys(NAYZKO_EXTRA_TRANSLATIONS).forEach(lang => {
+  Object.assign(
+    window.NAYZKO_TRANSLATIONS[lang],
+    NAYZKO_EXTRA_TRANSLATIONS[lang]
+  );
+});
+        
