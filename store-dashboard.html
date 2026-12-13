@@ -60,15 +60,15 @@ const db = window.supabase.createClient(
 );
 
 async function login(){
-  const {error} = await db.auth.signInWithPassword({
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-  });
+  const status = document.getElementById("status");
+  const dashboard = document.getElementById("dashboard");
 
-  if(error){
-    status.textContent="تعذر تسجيل الدخول: "+error.message;
-    return;
-  }
+  status.textContent = "جارٍ تسجيل الدخول...";
+
+  const {error} = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value.trim(),
+    password: document.getElementById("password").value
+  });
 
   const {data:userData} = await db.auth.getUser();
 
