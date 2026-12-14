@@ -1260,12 +1260,32 @@ footer::before{
     animation:none;
   }
     }
+.merchant-link {
+  display: inline-block;
+  margin: 12px;
+  padding: 12px 22px;
+  background: linear-gradient(135deg,#e0c17b,#a47c38);
+  color: #100d08;
+  border: 1px solid #d6b36a;
+  border-radius: 10px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: .3s;
+}
+
+.merchant-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px #d6b36a55;
+  }
 </style>
 </head>
 
 <body>
 
 <header>
+<a href="store-dashboard.html" class="merchant-link">
+  🏬 مساحة التجار
+</a>
   <div>
     <div class="logo">NAYZKO</div>
     <div class="tagline" data-i18n="home.tagline">الأزياء تجربة متكاملة</div>
@@ -2054,6 +2074,27 @@ window.addEventListener("nayzko-language-changed", () => {
     renderProducts();
   }
 });
+async function checkMerchantLogin() {
+  try {
+    const { data, error } = await window.NAYZKO_DB.auth.getSession();
+
+    if (error) throw error;
+
+    const button = document.querySelector(".merchant-link");
+
+    if (!button) return;
+
+    if (data.session) {
+      button.textContent = "🏬 الدخول إلى متجري";
+    } else {
+      button.textContent = "🏬 مساحة التجار";
+    }
+  } catch (error) {
+    console.error("Merchant session:", error);
+  }
+}
+
+checkMerchantLogin();
 </script>
 
 </body>
