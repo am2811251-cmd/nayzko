@@ -206,7 +206,7 @@ label{color:#d7c6a5;font-size:14px}
     </div>
   </div>
 
-  <div id="singleProduct">
+  <div id="singleProduct" class="hidden">
     <div class="panel">
       <h2>إضافة منتج جديد</h2>
 
@@ -352,11 +352,17 @@ async function getApprovedStore(userId) {
 
 function showDashboard(store) {
   currentStore = store;
+
   $("storeName").textContent = store.name || "متجري";
+
   $("loginPanel").classList.add("hidden");
   $("dashboardPanel").classList.remove("hidden");
+
+  ["singleProduct", "multipleProducts", "manageProducts"].forEach(id => {
+  $(id).classList.add("hidden");
+});
   loadMyProducts();
-}
+  }
 
 function showLogin() {
   currentStore = null;
