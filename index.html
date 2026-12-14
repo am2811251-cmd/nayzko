@@ -1427,12 +1427,17 @@ footer::before{
       data-i18n-placeholder="page.searchPlaceholder"
       placeholder="ابحث عن منتج...">
 
-    <select id="category">
-      <option value="" data-i18n="home.all">الكل</option>
-      <option value="نساء" data-i18n="home.women">نساء</option>
-      <option value="رجال" data-i18n="home.men">رجال</option>
-      <option value="أطفال" data-i18n="home.children">أطفال</option>
-    </select>
+    
+<select id="category">
+  <option value="">الكل</option>
+  <option value="نساء">النساء</option>
+  <option value="رجال">الرجال</option>
+  <option value="أطفال">الأطفال</option>
+  <option value="أثاث">الأثاث</option>
+  <option value="مواد تجميل">مواد التجميل</option>
+  <option value="مطبخ">المطبخ</option>
+</select>
+    
 
     <select id="condition">
       <option value="" data-i18n="page.allConditions">كل الحالات</option>
@@ -1602,7 +1607,7 @@ const NAYZKO_SEARCH = (() => {
     ["أزرق", "زرقاء", "blue", "bleu", "bleue"],
     ["وردي", "زهري", "rose", "pink"],
     ["جديد", "neuf", "neuve", "new", "jdid"],
-    ["مستعمل", "occasion", "used", "mosta3mel"]
+    ["مستعمل", "occasion", "used", "mosta3mel"],
     
     ["ماكياج", "مكياج", "ماكياج", "makyaj", "makeup", "maquillage"],
     ["فون دو تان", "fond de teint", "foundation", "fond"],
