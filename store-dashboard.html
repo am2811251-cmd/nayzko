@@ -327,6 +327,15 @@ function showStoreSection(sectionId) {
     block: "start"
   });
   }  
+function visitMyStore() {
+  if (!currentStore || !currentStore.id) {
+    alert("تعذّر العثور على متجرك. سجّلي الدخول أولاً.");
+    return;
+  }
+
+  window.location.href =
+    "shop.html?id=" + encodeURIComponent(currentStore.id);
+}
 
 function showMessage(id, message) {
   const box = $(id);
