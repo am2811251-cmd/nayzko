@@ -55,7 +55,7 @@ header{
   padding:17px 7%;
   background:linear-gradient(
     120deg,
-    #090909f5,
+  a  #090909f5,
     #211719f2,
     #090909f5
   );
@@ -1253,9 +1253,9 @@ footer::before{
 </header>
 
 <section class="hero">
-  <div class="eyebrow" data-i18n="page.eyebrow">عالم الأزياء</div>
-  <h1 data-i18n="page.heroTitle">اكتشف عالم الأناقة</h1>
-  <p data-i18n="home.subtitle">اكتشف وقارن أسعار الملابس في تونس</p>
+  <div class="eyebrow" data-i18n="page.eyebrow">عالم الأزياء و الجمال</div>
+  <h1 data-i18n="page.heroTitle">اكتشف عالم الأناقة و الجمال</h1>
+  <p data-i18n="home.subtitle">اكتشف وقارن أسعار الملابس و المنتجات في تونس</p>
   
 </section>
 
@@ -1265,7 +1265,7 @@ footer::before{
   <div class="section-heading">
     <h2 data-i18n="page.welcome">مرحباً بك في NAYZKO</h2>
     <p data-i18n="page.welcomeText">
-      تجربة جديدة لاكتشاف الملابس ومقارنة الأسعار في تونس.
+      تجربة جديدة لاكتشاف الملابس و المنتجات ومقارنة الأسعار في تونس.
     </p>
   </div>
 
@@ -1420,7 +1420,7 @@ footer::before{
 
 <footer>
   <div class="logo">NAYZKO</div>
-  <p data-i18n="page.footer">الأزياء تجربة متكاملة</p>
+  <p data-i18n="page.footer">الأزياء و الجمال تجربة متكاملة</p>
   <p>© NAYZKO - Tunisia</p>
 </footer>
 
@@ -1521,6 +1521,102 @@ async function loadProducts() {
   }
 }
 
+/* NAYZKO SMART SEARCH */
+
+const NAYZKO_SEARCH = (() => {
+  const groups = [
+    ["حذاء", "صباط", "سبادري", "سبادري", "sabbat", "sbat", "spadri", "sneakers", "shoes", "chaussures"],
+    ["حذاء رياضي", "سبادري", "spadri", "basket", "baskets", "tennis"],
+    ["بنطال", "سروال", "pantalon", "pants", "jeans", "sarwel"],
+    ["معطف", "بانطو", "manteau", "coat", "manteau"],
+    ["حقيبة", "ساك", "sac", "sac a main", "bag", "sacoche"],
+    ["هاتف", "تليفون", "portable", "telephone", "phone", "tel"],
+    ["مطبخ", "كوجينة", "cuisine", "kitchen", "cousina"],
+    ["ثلاجة", "فريجيدار", "frigo", "frijider", "refrigerateur", "fridge"],
+    ["مكياج", "ماكياج", "makeup", "maquillage", "makyaj"],
+    ["كريم اساس", "فون دو تان", "fond de teint", "foundation"],
+    ["ماسكارا", "mascara"],
+    ["احمر شفاه", "روج", "rouge", "lipstick"],
+    ["عطر", "بارفان", "parfum", "perfume"],
+    ["شامبو", "شامبوان", "shampoing", "shampoo"],
+    ["مجفف شعر", "سيشوار", "sechoir", "seche cheveux", "hair dryer"],
+    ["تصفيف شعر", "براشينغ", "brushing"],
+    ["فرد شعر", "ليساج", "lissage", "straightening"],
+    ["صالون حلاقة", "كوافورة", "كوافور", "coiffeur", "coiffeuse", "salon coiffure", "kawafour"],
+    ["مانيكير", "مانكير", "manicure"],
+    ["بيديكير", "pedicure"],
+    ["ازالة الشعر", "إبيلاسيون", "epilation", "sugar wax"],
+    ["مطبخ", "كوجينة", "cuisine", "kitchen"],
+    ["قدر", "طنجرة", "كاسرونة", "casserole", "casserouna", "marmite"],
+    ["مقلاة", "مقلة", "poele", "frying pan"],
+    ["خلاط", "mixeur", "blender"],
+    ["ميكروويف", "ميكرووند", "micro onde", "microwave"],
+    ["أريكة", "صوفة", "كنبة", "canape", "sofa", "sopha"],
+    ["وسادة", "مخدة", "مخادد", "coussin", "coussins", "pillow"],
+    ["درج", "جرار", "tiroir", "drawer"],
+    ["خزانة", "دولاب", "بلاكار", "placard", "armoire", "wardrobe"],
+    ["طاولة", "طابلة", "table", "table"],
+    ["كرسي", "chaise", "chair"],
+    ["سجادة", "زربية", "zarbiya", "tapis", "carpet"],
+    ["ستارة", "rideau", "rideaux", "curtain"],
+    ["لحاف", "كوفرلي", "couverture", "couvre lit", "bedspread"],
+    ["أبيض", "بيضاء", "بيض", "white", "blanc", "blanche", "byadh"],
+    ["أسود", "سوداء", "كحل", "black", "noir", "noire", "k7el"],
+    ["أحمر", "حمراء", "red", "rouge"],
+    ["أزرق", "زرقاء", "blue", "bleu", "bleue"],
+    ["وردي", "زهري", "rose", "pink"],
+    ["جديد", "neuf", "neuve", "new", "jdid"],
+    ["مستعمل", "occasion", "used", "mosta3mel"]
+  ];
+
+  function normalize(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/[ًٌٍَُِّْـ]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const dictionary = groups.map(group => group.map(normalize));
+
+  const ignored = [
+    "نحب", "نحب", "اريد", "ابحث", "عن",
+    "من", "في", "مع", "the", "a", "an",
+    "i", "want", "looking", "for", "de", "des"
+  ];
+
+  function matches(query, productText) {
+    const q = normalize(query);
+    const target = normalize(productText);
+
+    if (!q) return true;
+
+    const words = q.split(" ").filter(
+      word => word.length > 1 && !ignored.includes(word)
+    );
+
+    if (!words.length) return true;
+
+    return words.every(word => {
+      const group = dictionary.find(items =>
+        items.includes(word)
+      );
+
+      if (!group) return target.includes(word);
+
+      return group.some(alias => target.includes(alias));
+    });
+  }
+
+  return { normalize, matches };
+})();
+  
 function renderProducts() {
   const term = document.getElementById("search")
     .value.trim().toLowerCase();
@@ -1529,21 +1625,24 @@ function renderProducts() {
   const condition = document.getElementById("condition").value;
   const sort = document.getElementById("sort").value;
 
-  let list = allProducts.filter(product => {
-    const name = safeText(product.name).toLowerCase();
-    const nameFr = safeText(product.name_fr).toLowerCase();
-    const nameEn = safeText(product.name_en).toLowerCase();
 
-    return (
-      (!term ||
-        name.includes(term) ||
-        nameFr.includes(term) ||
-        nameEn.includes(term)
-      ) &&
-      (!category || product.category === category) &&
-      (!condition || product.condition === condition)
-    );
-  });
+let list = allProducts.filter(product => {
+  const searchableText = [
+    product.name,
+    product.name_fr,
+    product.name_en,
+    product.category,
+    product.condition,
+    product.governorate
+  ].filter(Boolean).join(" ");
+
+  return (
+    (!term || NAYZKO_SEARCH.matches(term, searchableText)) &&
+    (!category || product.category === category) &&
+    (!condition || product.condition === condition)
+  );
+});
+  
 
   if (sort === "asc") {
     list.sort((a, b) => Number(a.price) - Number(b.price));
