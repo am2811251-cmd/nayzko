@@ -35,14 +35,22 @@ button:disabled{opacity:.6;cursor:wait}
 header{
   position:sticky;
   top:0;
-  z-index:20;
+  z-index:100;
   display:flex;
   justify-content:space-between;
   align-items:center;
   padding:17px 7%;
-  background:#090909ed;
-  border-bottom:1px solid #c6a15b40;
-  backdrop-filter:blur(15px);
+  background:linear-gradient(
+    120deg,
+    #090909f5,
+    #211719f2,
+    #090909f5
+  );
+  border-bottom:1px solid #c6a15b70;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 8px 30px #0008;
+  transition:background .3s ease;
 }
 .logo{
   color:var(--gold);
