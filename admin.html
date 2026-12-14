@@ -455,10 +455,8 @@ async function login(){
     const {data:userData,error:userError}=await db.auth.getUser();
     if(userError || !userData.user) throw userError || new Error("تعذر التحقق من الحساب");
 
-    const {data,isAdminError}=await db.rpc("is_admin");
-
-    if(isAdminError) throw isAdminError;
-
+    const {data,error:adminError}=await db.rpc("is_admin");
+    if(adminError) throw adminError;
     if(data!==true){
       await db.auth.signOut();
       throw new Error("هذا الحساب ليس مسؤولًا.");
