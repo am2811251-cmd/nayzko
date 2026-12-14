@@ -698,6 +698,52 @@ async function logout(){
   document.getElementById("password").value="";
   document.getElementById("loginStatus").textContent="تم تسجيل الخروج.";
 }
+
+async function restoreAdminSession(){
+  const status = document.getElementById("loginStatus");
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if(!session) return;
+
+    const {data:userData,error:userError} =
+      await db.auth.getUser();
+
+    if(userError || !userData.user){
+      await db.auth.signOut();
+      return;
+    }
+
+    const {data,error:adminError} = await db.rpc("is_admin");
+
+    if(adminError) throw adminError;
+
+    if(data !== true){
+      await db.auth.signOut();
+      status.textContent = "هذا الحساب ليس حساب مسؤول.";
+      return;
+    }
+
+    currentUserId = userData.user.id;
+
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("adminLayout").classList.remove("hidden");
+
+    await loadAll();
+
+  }catch(error){
+    status.textContent = "تعذر استعادة الجلسة: " + error.message;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", restoreAdminSession);
+  
 </script>
 
 </body>
