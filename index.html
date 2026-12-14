@@ -2103,7 +2103,8 @@ window.addEventListener("nayzko-language-changed", () => {
 });
 async function checkMerchantLogin() {
   try {
-    const { data, error } = await window.NAYZKO_DB.auth.getSession();
+    const { data, error } =
+      await window.NAYZKO_DB.auth.getSession();
 
     if (error) throw error;
 
@@ -2113,8 +2114,19 @@ async function checkMerchantLogin() {
     if (!button || !logoutButton) return;
 
     if (data.session) {
-      button.textContent = "🏬 الدخول إلى متجري";
+      const { data: store, error: storeError } =
+        await window.NAYZKO_DB
+          .from("stores")
+          .select("name")
+          .eq("user_id", data.session.user.id)
+          .eq("approved", true)
+          .single();
+
+      if (storeError) throw storeError;
+
+      button.textContent = "🏬 متجري: " + (store.name || "متجري");
       logoutButton.style.display = "inline-block";
+
     } else {
       button.textContent = "🏬 مساحة التجار";
       logoutButton.style.display = "none";
@@ -2123,22 +2135,12 @@ async function checkMerchantLogin() {
   } catch (error) {
     console.error("Merchant session:", error);
   }
-                          }
-
+      }
 checkMerchantLogin();
-window.NAYZKO_DB.auth.onAuthStateChange((event, session) => {
-  const button = document.querySelector(".merchant-link");
-  const logoutButton = document.querySelector(".merchant-logout");
-
-  if (!button || !logoutButton) return;
-
-  if (session) {
-    button.textContent = "🏬 الدخول إلى متجري";
-    logoutButton.style.display = "inline-block";
-  } else {
-    button.textContent = "🏬 مساحة التجار";
-    logoutButton.style.display = "none";
-  }
+window.NAYZKO_DB.auth.onAuthStateChange(() => {
+  setTimeout(() => {
+    checkMerchantLogin();
+  }, 0);
 });
 async function merchantLogout() {
   const { error } = await window.NAYZKO_DB.auth.signOut();
