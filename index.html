@@ -1721,28 +1721,37 @@ const NAYZKO_SEARCH = (() => {
     "i", "want", "looking", "for", "de", "des"
   ];
 
-  function matches(query, productText) {
-    const q = normalize(query);
-    const target = normalize(productText);
 
-    if (!q) return true;
+function matches(query, productText) {
+  const q = normalize(query);
+  const target = normalize(productText);
 
-    const words = q.split(" ").filter(
-      word => word.length > 1 && !ignored.includes(word)
+  if (!q) return true;
+
+  const words = q.split(" ").filter(
+    word => word.length > 1 && !ignored.includes(word)
+  );
+
+  if (!words.length) return true;
+
+  return words.every(word => {
+    const group = dictionary.find(items =>
+      items.includes(word)
     );
 
-    if (!words.length) return true;
+    if (group) {
+      return group.some(alias => {
+        if (alias.length <= 2) return target.split(" ").includes(alias);
+        return target.includes(alias);
+      });
+    }
 
-    return words.every(word => {
-      const group = dictionary.find(items =>
-        items.includes(word)
-      );
+    if (target.includes(word)) return true;
 
-      if (!group) return target.includes(word);
-
-      return group.some(alias => target.includes(alias));
-    });
+    return false;
+  });
   }
+  
 
   return { normalize, matches };
 })();
