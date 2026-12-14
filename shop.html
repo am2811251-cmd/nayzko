@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>NAYZKO | متجري</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #090909;
+      color: white;
+    }
+
+    header {
+      padding: 25px;
+      text-align: center;
+      border-bottom: 1px solid #a88746;
+    }
+
+    header h1 {
+      color: #d6b46a;
+      letter-spacing: 4px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .store-info {
+      padding: 25px;
+      background: #171717;
+      border: 1px solid #8c713c;
+      border-radius: 14px;
+      margin-bottom: 25px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 18px;
+    }
+
+    .product {
+      background: #171717;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .product img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .price {
+      color: #d6b46a;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>NAYZKO</h1>
+    <p>متجرك، عالمك الخاص</p>
+  </header>
+
+  <main>
+    <div id="storeInfo" class="store-info">
+      جارٍ تحميل المتجر...
+    </div>
+
+    <h2>منتجات المتجر</h2>
+    <div id="products" class="products"></div>
+  </main>
+  <script>
+const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const params = new URLSearchParams(window.location.search);
+const storeId = params.get("id");
+
+async function loadShop() {
+  const info = document.getElementById("storeInfo");
+  const productsBox = document.getElementById("products");
+
+  if (!storeId) {
+    info.textContent = "رابط المتجر غير صحيح.";
+    return;
+  }
+
+  const { data: store, error: storeError } = await db
+    .from("stores")
+    .select("id,name,phone,governorate,description")
+    .eq("id", storeId)
+    .eq("approved", true)
+    .single();
+
+  if (storeError || !store) {
+    info.textContent = "المتجر غير موجود أو غير متاح.";
+    return;
+  }
+
+  info.innerHTML = "";
+
+  const name = document.createElement("h2");
+  name.textContent = store.name || "متجر NAYZKO";
+
+  const governorate = document.createElement("p");
+  governorate.textContent = "الولاية: " + (store.governorate || "غير محددة");
+
+  const description = document.createElement("p");
+  description.textContent = store.description || "مرحباً بكم في متجرنا.";
+
+  info.append(name, governorate, description);
+
+  if (store.phone) {
+    const phone = document.createElement("p");
+    phone.textContent = "الهاتف: " + store.phone;
+    info.appendChild(phone);
+  }
+
+  const { data: products, error } = await db
+    .from("products")
+    .select("id,name,price,image_url,category,condition,governorate,product_url")
+    .eq("store_id", store.id)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    productsBox.textContent = "تعذر تحميل المنتجات.";
+    return;
+  }
+
+  if (!products || products.length === 0) {
+    productsBox.textContent = "لا توجد منتجات منشورة حالياً.";
+    return;
+  }
+
+  products.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const image = document.createElement("img");
+    image.src = product.image_url || "";
+    image.alt = product.name || "منتج";
+    image.onerror = () => image.style.display = "none";
+
+    const title = document.createElement("h3");
+    title.textContent = product.name || "منتج";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = product.price + " د.ت";
+
+    const category = document.createElement("p");
+    category.textContent = "التصنيف: " + (product.category || "غير محدد");
+
+    card.append(image, title, price, category);
+
+    if (product.product_url) {
+      const link = document.createElement("a");
+      link.href = product.product_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "زيارة رابط المنتج";
+      link.style.color = "#d6b46a";
+      card.appendChild(link);
+    }
+
+    productsBox.appendChild(card);
+  });
+}
+
+loadShop();
+</script>
+
+</body>
+</html>
