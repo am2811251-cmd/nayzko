@@ -1141,6 +1141,97 @@ footer::before{
   text-shadow:0 0 18px #d5ad6260;
   letter-spacing:1px;
   }
+.logo{
+  transition:
+    filter .35s ease,
+    transform .35s ease;
+}
+
+.logo:hover{
+  filter:drop-shadow(0 0 10px #d5ad6280);
+  transform:scale(1.04);
+  }
+.panel{
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  background-color:#100c0dcc;
+  border-color:#b18a4b80;
+}
+
+@supports not (backdrop-filter:blur(12px)){
+  .panel{
+    background:#171112;
+  }
+}
+.gold-button{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+.gold-button::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-120%;
+  width:55%;
+  height:100%;
+  background:linear-gradient(
+    110deg,
+    transparent,
+    #ffffff70,
+    transparent
+  );
+  transform:skewX(-20deg);
+  transition:left .7s ease;
+  pointer-events:none;
+}
+
+.gold-button:hover::after{
+  left:150%;
+  }
+.section + .section{
+  border-top:1px solid transparent;
+  border-image:linear-gradient(
+    90deg,
+    transparent,
+    #d5ad6280,
+    transparent
+  ) 1;
+}
+
+.section + .section::before{
+  opacity:.45;
+  filter:blur(1px);
+  }
+@keyframes roleCardReveal{
+  from{
+    opacity:0;
+    transform:translateY(22px) scale(.97);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+.role-card{
+  animation:roleCardReveal .7s ease both;
+}
+
+.role-card:nth-child(2){
+  animation-delay:.12s;
+}
+
+.role-card:nth-child(3){
+  animation-delay:.24s;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .role-card{
+    animation:none;
+  }
+    }
 </style>
 </head>
 
