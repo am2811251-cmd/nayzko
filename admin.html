@@ -194,777 +194,133 @@ main{min-width:0;padding:30px}
   </main>
 </div>
 
+  
 <script>
+/* =====================================
+   NAYZKO ADMIN CONTROL CENTER
+===================================== */
+
 const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
 
-/* استبدلي النص التالي بنفس مفتاح Publishable الموجود في ملفك القديم */
+/* ضعي هنا نفس Publishable Key الموجود في ملفك القديم */
 const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
-
-let currentUserId=null;
-let allStores=[];
-let allProducts=[];
-
-const titles={
-  overview:"نظرة عامة",
-  requests:"طلبات تسجيل المتاجر",
-  stores:"إدارة المتاجر",
-  products:"إدارة المنتجات",
-  visitors:"الزوار والتحليلات"
-};
-
-document.querySelectorAll(".nav-button").forEach(button=>{
-  button.addEventListener("click",()=>showSection(button.dataset.target));
-});
-
-function showSection(id){
-  document.querySelectorAll(".section").forEach(section=>{
-    section.classList.toggle("active",section.id===id);
-  });
-  document.querySelectorAll(".nav-button").forEach(button=>{
-    button.classList.toggle("active",button.dataset.target===id);
-  });
-  document.getElementById("pageTitle").textContent=titles[id]||"NAYZKO";
-}
-
-function setStatus(message){
-  document.getElementById("globalStatus").textContent=message;
-}
-
-function addText(parent,tag,text,className){
-  const element=document.createElement(tag);
-  element.textContent=text??"";
-  if(className)element.className=className;
-  parent.appendChild(element);
-  return element;
-}
-
-async function verifyAdmin(){
-  const {data:userData,error:userError}=await db.auth.getUser();
-  if(userError||!userData.user)throw userError||new Error("تعذر التحقق من الحساب");
-
-  const {data,error}=await db.rpc("is_admin");
-  if(error)throw error;
-  if(data!==true)throw new Error("هذا الحساب ليس مسؤولًا.");
-
-  currentUserId=userData.user.id;
-}
-
-async function enterDashboard(){
-  document.getElementById("loginScreen").classList.add("hidden");
-  document.getElementById("adminLayout").classList.remove("hidden");
-  await loadAll();
-}
-
-async function login(){
-  const status=document.getElementById("loginStatus");
-  const button=document.getElementById("loginButton");
-  button.disabled=true;
-  status.textContent="جارٍ تسجيل الدخول...";
-
-  try{
-    if(!SUPABASE_KEY||SUPABASE_KEY.includes("ضعي_هنا")){
-      throw new Error("أضيفي مفتاح Publishable الحالي أولًا.");
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
     }
-
-    const {error}=await db.auth.signInWithPassword({
-      email:document.getElementById("email").value.trim(),
-      password:document.getElementById("password").value
-    });
-    if(error)throw error;
-
-    await verifyAdmin();
-    await enterDashboard();
-  }catch(error){
-    status.textContent="تعذر الدخول: "+error.message;
-  }finally{
-    button.disabled=false;
   }
-}
-
-async function loadAll(){
-  setStatus("جارٍ تحديث بيانات المنصة...");
-  await Promise.all([loadRequests(),loadStores(),loadProducts()]);
-  setStatus("انتهى تحديث البيانات.");
-}
-
-async function loadRequests(){
-  const box=document.getElementById("requestsList");
-  box.textContent="جارٍ تحميل الطلبات...";
-
-  const {data,error}=await db.from("store_requests").select("*").order("created_at",{ascending:false});
-  if(error){box.textContent="تعذر تحميل الطلبات: "+error.message;return;}
-
-  document.getElementById("requestsCount").textContent=
-    data.filter(item=>item.status==="pending").length;
-
-  box.replaceChildren();
-  if(!data.length){addText(box,"p","لا توجد طلبات تسجيل حاليًا.","empty");return;}
-
-  data.forEach(request=>{
-    const card=document.createElement("div");
-    card.className="item-card";
-    addText(card,"h3",request.store_name||"متجر دون اسم");
-    addText(card,"p","البريد: "+(request.email||"غير متوفر"));
-    addText(card,"p","الهاتف: "+(request.phone||"غير متوفر"));
-    addText(card,"p","الولاية: "+(request.governorate||"غير محددة"));
-    addText(card,"p","الوصف: "+(request.description||"لا يوجد"));
-    addText(card,"p","الحالة: "+(request.status||"غير معروفة"),"badge");
-
-    if(request.created_at){
-      addText(card,"p","التاريخ: "+new Date(request.created_at).toLocaleString("ar-TN"));
-    }
-
-    if(request.user_id===currentUserId){
-      addText(card,"p","هذا طلب حسابك؛ لا يمكنك مراجعته بنفسك.","muted");
-    }else if(request.status==="pending"){
-      const actions=document.createElement("div");
-      actions.className="actions";
-
-      const yes=document.createElement("button");
-      yes.className="approve";
-      yes.textContent="قبول المتجر";
-      yes.onclick=()=>reviewRequest(request.id,"approved");
-
-      const no=document.createElement("button");
-      no.className="reject";
-      no.textContent="رفض الطلب";
-      no.onclick=()=>reviewRequest(request.id,"rejected");
-
-      actions.append(yes,no);
-      card.appendChild(actions);
-    }
-    box.appendChild(card);
-  });
-}
-
-async function reviewRequest(id,decision){
-  setStatus("جارٍ تحديث الطلب...");
-  const {error}=await db.rpc("admin_review_store_request",{
-    request_id:id,
-    decision:decision
-  });
-  if(error){setStatus("تعذر تحديث الطلب: "+error.message);return;}
-  setStatus("تم تحديث الطلب بنجاح.");
-  await loadAll();
-}
-
-async function loadStores(){
-  const box=document.getElementById("storesList");
-  box.textContent="جارٍ تحميل المتاجر...";
-
-  const {data,error}=await db.from("stores").select("*").order("id",{ascending:false});
-  if(error){
-    box.textContent="تعذر تحميل المتاجر: "+error.message;
-    document.getElementById("storesCount").textContent="—";
-    return;
-  }
-
-  allStores=data||[];
-  document.getElementById("storesCount").textContent=allStores.length;
-  renderStores(allStores);
-}
-
-function renderStores(items){
-  const box=document.getElementById("storesList");
-  box.replaceChildren();
-  if(!items.length){addText(box,"p","لا توجد متاجر لعرضها.","empty");return;}
-
-  items.forEach(store=>{
-    const card=document.createElement("div");
-    card.className="item-card";
-    addText(card,"h3",store.name||store.store_name||"متجر");
-    addText(card,"p","الهاتف: "+(store.phone||"غير متوفر"));
-    addText(card,"p","الولاية: "+(store.governorate||"غير محددة"));
-    addText(card,"p","الوصف: "+(store.description||"لا يوجد"));
-    addText(card,"p","الحالة: "+(store.approved===true?"معتمد":"غير معتمد"),"badge");
-    box.appendChild(card);
-  });
-}
-
-function filterStores(){
-  const query=document.getElementById("storeSearch").value.trim().toLowerCase();
-  renderStores(allStores.filter(store=>
-    [store.name,store.store_name,store.email,store.phone,store.governorate]
-      .some(value=>String(value||"").toLowerCase().includes(query))
-  ));
-}
-
-function getProductStatus(product){
-  if(product.review_status==="approved"||product.active===true)return "approved";
-  if(product.review_status==="rejected")return "rejected";
-  return "pending";
-}
-
-async function loadProducts(){
-  const box=document.getElementById("productsList");
-  box.textContent="جارٍ تحميل المنتجات...";
-
-  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-  if(error){
-    box.textContent="تعذر تحميل المنتجات: "+error.message;
-    ["productsCount","activeProductsCount","pendingProductsCount","rejectedProductsCount"]
-      .forEach(id=>document.getElementById(id).textContent="—");
-    return;
-  }
-
-  allProducts=data||[];
-
-  const active=allProducts.filter(p=>getProductStatus(p)==="approved").length;
-  const pending=allProducts.filter(p=>getProductStatus(p)==="pending").length;
-  const rejected=allProducts.filter(p=>getProductStatus(p)==="rejected").length;
-
-  document.getElementById("productsCount").textContent=allProducts.length;
-  document.getElementById("activeProductsCount").textContent=active;
-  document.getElementById("pendingProductsCount").textContent=pending;
-  document.getElementById("rejectedProductsCount").textContent=rejected;
-
-  renderProducts(allProducts);
-}
-
-function renderProducts(items){
-  const box=document.getElementById("productsList");
-  box.replaceChildren();
-
-  if(!items.length){addText(box,"p","لا توجد منتجات لعرضها.","empty");return;}
-
-  items.forEach(product=>{
-    const card=document.createElement("div");
-    card.className="item-card";
-
-    const name=product.name||"منتج دون اسم";
-    const price=product.price??"غير محدد";
-    const category=product.category||"غير محدد";
-    const status=getProductStatus(product);
-
-    if(product.image_url){
-      const top=document.createElement("div");
-      top.className="item-top";
-      const image=document.createElement("img");
-      image.className="product-image";
-      image.src=product.image_url;
-      image.alt=name;
-      image.loading="lazy";
-      image.onerror=()=>image.remove();
-      top.appendChild(image);
-      addText(top,"h3",name);
-      card.appendChild(top);
-    }else{
-      addText(card,"h3",name);
-    }
-
-    addText(card,"p","السعر: "+price+" د.ت");
-    addText(card,"p","التصنيف: "+category);
-    addText(card,"p","الحالة: "+(
-      status==="approved"?"مقبول ومنشور":
-      status==="rejected"?"مرفوض":"قيد الانتظار"
-    ),"badge");
-    addText(card,"p","معرّف المتجر: "+(product.store_id||"غير متوفر"));
-
-    if(product.governorate)addText(card,"p","الولاية: "+product.governorate);
-    if(product.condition)addText(card,"p","الحالة: "+product.condition);
-    if(product.product_url){
-      const link=document.createElement("a");
-      link.href=product.product_url;
-      link.target="_blank";
-      link.rel="noopener noreferrer";
-      link.textContent="رابط المنتج الأصلي";
-      link.style.color="var(--gold-light)";
-      card.appendChild(link);
-    }
-
-    if(status==="pending"){
-      const actions=document.createElement("div");
-      actions.className="actions";
-
-      const yes=document.createElement("button");
-      yes.className="approve";
-      yes.textContent="قبول ونشر المنتج";
-      yes.onclick=()=>reviewProduct(product.id,"approved",yes);
-
-      const no=document.createElement("button");
-      no.className="reject";
-      no.textContent="رفض المنتج";
-      no.onclick=()=>reviewProduct(product.id,"rejected",no);
-
-      actions.append(yes,no);
-      card.appendChild(actions);
-    }
-
-    box.appendChild(card);
-  });
-}
-
-async function reviewProduct(id,decision,clickedButton){
-  const actionName=decision==="approved"?"قبول المنتج ونشره":"رفض المنتج";
-  if(!confirm("هل تريدين بالفعل "+actionName+"؟"))return;
-
-  clickedButton.disabled=true;
-  setStatus("جارٍ تحديث حالة المنتج...");
-
-  try{
-    const {error}=await db.rpc("admin_review_product",{
-      p_product_id:id,
-      p_status:decision
-    });
-
-    if(error)throw error;
-
-    setStatus(decision==="approved"?"تم قبول المنتج ونشره.":"تم رفض المنتج.");
-    await loadProducts();
-  }catch(error){
-    setStatus("تعذر تحديث المنتج: "+error.message);
-    clickedButton.disabled=false;
-  }
-}
-
-function filterProducts(){
-  const query=document.getElementById("productSearch").value.trim().toLowerCase();
-  renderProducts(allProducts.filter(product=>
-    [product.name,product.category,product.description,product.governorate]
-      .some(value=>String(value||"").toLowerCase().includes(query))
-  ));
-}
-
-async function logout(){
-  await db.auth.signOut();
-  currentUserId=null;
-  document.getElementById("adminLayout").classList.add("hidden");
-
-<script>
-const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
-
-/* ضعي هنا نفس مفتاح Publishable الموجود في كودك الحالي */
-const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
-  }
-});
+);
 
 let currentUserId = null;
 let allStores = [];
 let allProducts = [];
 
-const titles = {
-  overview: "نظرة عامة",
-  requests: "طلبات تسجيل المتاجر",
-  stores: "إدارة المتاجر",
-  products: "إدارة المنتجات",
-  visitors: "الزوار والتحليلات"
-};
-
-function setStatus(message) {
-  document.getElementById("globalStatus").textContent = message;
+/* حماية النصوص المعروضة */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-function addText(parent, tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text ?? "";
-  if (className) element.className = className;
-  parent.appendChild(element);
-  return element;
-}
-
-document.querySelectorAll(".nav-button").forEach(button => {
-  button.addEventListener("click", () => showSection(button.dataset.target));
-});
-
-function showSection(id) {
-  document.querySelectorAll(".section").forEach(section => {
-    section.classList.toggle("active", section.id === id);
-  });
-
-  document.querySelectorAll(".nav-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.target === id);
-  });
-
-  document.getElementById("pageTitle").textContent = titles[id] || "NAYZKO";
-}
+/* =====================================
+   LOGIN AND ADMIN VERIFICATION
+===================================== */
 
 async function verifyAdmin() {
-  const { data: userData, error: userError } = await db.auth.getUser();
-
-  if (userError || !userData.user) {
-    throw userError || new Error("تعذر التحقق من الحساب");
-  }
-
   const { data, error } = await db.rpc("is_admin");
 
   if (error) throw error;
-  if (data !== true) throw new Error("هذا الحساب ليس مسؤولًا.");
 
-  currentUserId = userData.user.id;
-}
+  if (data !== true) {
+    throw new Error("هذا الحساب ليس حساب مسؤول.");
+  }
 
-async function enterDashboard() {
-  document.getElementById("loginScreen").classList.add("hidden");
-  document.getElementById("adminLayout").classList.remove("hidden");
-  await loadAll();
+  return true;
 }
 
 async function login() {
-  const status = document.getElementById("loginStatus");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
   const button = document.getElementById("loginButton");
+  const status = document.getElementById("loginStatus");
+
+  if (!email || !password) {
+    status.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+    return;
+  }
 
   button.disabled = true;
   status.textContent = "جارٍ تسجيل الدخول...";
 
   try {
-    if (!SUPABASE_KEY || SUPABASE_KEY.includes("ضعي_هنا")) {
-      throw new Error("يجب وضع مفتاح Publishable الصحيح.");
-    }
-
-    const { error } = await db.auth.signInWithPassword({
-      email: document.getElementById("email").value.trim(),
-      password: document.getElementById("password").value
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
     });
 
     if (error) throw error;
 
-    await verifyAdmin();
-    await enterDashboard();
-
-  } catch (error) {
-    status.textContent = "تعذر الدخول: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function restoreAdminSession() {
-  const status = document.getElementById("loginStatus");
-
-  try {
-    const { data, error } = await db.auth.getSession();
-    if (error) throw error;
-
-    if (!data.session) return;
+    currentUserId = data.user.id;
 
     await verifyAdmin();
     await enterDashboard();
 
   } catch (error) {
     await db.auth.signOut();
-    status.textContent = "تعذر استعادة الجلسة: " + error.message;
+    currentUserId = null;
+    status.textContent = "تعذر تسجيل الدخول: " + error.message;
+  } finally {
+    button.disabled = false;
   }
 }
 
-async function loadAll() {
-  setStatus("جارٍ تحديث بيانات المنصة...");
+async function enterDashboard() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("adminLayout").classList.remove("hidden");
 
-  await Promise.all([
-    loadRequests(),
-    loadStores(),
-    loadProducts()
-  ]);
-
-  setStatus("انتهى تحديث البيانات.");
-}
-
-async function loadRequests() {
-  const box = document.getElementById("requestsList");
-  box.textContent = "جارٍ تحميل الطلبات...";
-
-  const { data, error } = await db
-    .from("store_requests")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    box.textContent = "تعذر تحميل الطلبات: " + error.message;
-    return;
-  }
-
-  document.getElementById("requestsCount").textContent =
-    data.filter(item => item.status === "pending").length;
-
-  box.replaceChildren();
-
-  if (!data.length) {
-    addText(box, "p", "لا توجد طلبات تسجيل حاليًا.", "empty");
-    return;
-  }
-
-  data.forEach(request => {
-    const card = document.createElement("div");
-    card.className = "item-card";
-
-    addText(card, "h3", request.store_name || "متجر دون اسم");
-    addText(card, "p", "البريد: " + (request.email || "غير متوفر"));
-    addText(card, "p", "الهاتف: " + (request.phone || "غير متوفر"));
-    addText(card, "p", "الولاية: " + (request.governorate || "غير محددة"));
-    addText(card, "p", "الوصف: " + (request.description || "لا يوجد"));
-    addText(card, "p", "الحالة: " + (request.status || "غير معروفة"), "badge");
-
-    if (request.created_at) {
-      addText(card, "p", "التاريخ: " +
-        new Date(request.created_at).toLocaleString("ar-TN"));
-    }
-
-    if (request.user_id === currentUserId) {
-      addText(card, "p", "هذا طلب حسابك؛ لا يمكنك مراجعته بنفسك.", "muted");
-    } else if (request.status === "pending") {
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const yes = document.createElement("button");
-      yes.className = "approve";
-      yes.textContent = "قبول المتجر";
-      yes.onclick = () => reviewRequest(request.id, "approved");
-
-      const no = document.createElement("button");
-      no.className = "reject";
-      no.textContent = "رفض الطلب";
-      no.onclick = () => reviewRequest(request.id, "rejected");
-
-      actions.append(yes, no);
-      card.appendChild(actions);
-    }
-
-    box.appendChild(card);
-  });
-}
-
-async function reviewRequest(id, decision) {
-  setStatus("جارٍ تحديث الطلب...");
-
-  const { error } = await db.rpc("admin_review_store_request", {
-    request_id: id,
-    decision: decision
-  });
-
-  if (error) {
-    setStatus("تعذر تحديث الطلب: " + error.message);
-    return;
-  }
-
-  setStatus("تم تحديث الطلب بنجاح.");
   await loadAll();
 }
 
-async function loadStores() {
-  const box = document.getElementById("storesList");
-  box.textContent = "جارٍ تحميل المتاجر...";
+/* =====================================
+   RESTORE ADMIN SESSION
+===================================== */
 
-  const { data, error } = await db
-    .from("stores")
-    .select("*")
-    .order("id", { ascending: false });
-
-  if (error) {
-    box.textContent = "تعذر تحميل المتاجر: " + error.message;
-    document.getElementById("storesCount").textContent = "—";
-    return;
-  }
-
-  allStores = data || [];
-  document.getElementById("storesCount").textContent = allStores.length;
-  renderStores(allStores);
-}
-
-function renderStores(items) {
-  const box = document.getElementById("storesList");
-  box.replaceChildren();
-
-  if (!items.length) {
-    addText(box, "p", "لا توجد متاجر لعرضها.", "empty");
-    return;
-  }
-
-  items.forEach(store => {
-    const card = document.createElement("div");
-    card.className = "item-card";
-
-    addText(card, "h3", store.name || store.store_name || "متجر");
-    addText(card, "p", "الهاتف: " + (store.phone || "غير متوفر"));
-    addText(card, "p", "الولاية: " + (store.governorate || "غير محددة"));
-    addText(card, "p", "الوصف: " + (store.description || "لا يوجد"));
-    addText(card, "p",
-      "الحالة: " + (store.approved === true ? "معتمد" : "غير معتمد"),
-      "badge"
-    );
-
-    box.appendChild(card);
-  });
-}
-
-function filterStores() {
-  const query = document.getElementById("storeSearch").value.trim().toLowerCase();
-
-  renderStores(allStores.filter(store =>
-    [store.name, store.store_name, store.email, store.phone, store.governorate]
-      .some(value => String(value || "").toLowerCase().includes(query))
-  ));
-}
-
-function getProductStatus(product) {
-  if (product.review_status === "approved" || product.active === true) {
-    return "approved";
-  }
-
-  if (product.review_status === "rejected") return "rejected";
-
-  return "pending";
-}
-
-async function loadProducts() {
-  const box = document.getElementById("productsList");
-  box.textContent = "جارٍ تحميل المنتجات...";
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    box.textContent = "تعذر تحميل المنتجات: " + error.message;
-    return;
-  }
-
-  allProducts = data || [];
-
-  const active = allProducts.filter(p => getProductStatus(p) === "approved").length;
-  const pending = allProducts.filter(p => getProductStatus(p) === "pending").length;
-  const rejected = allProducts.filter(p => getProductStatus(p) === "rejected").length;
-
-  document.getElementById("productsCount").textContent = allProducts.length;
-  document.getElementById("activeProductsCount").textContent = active;
-  document.getElementById("pendingProductsCount").textContent = pending;
-  document.getElementById("rejectedProductsCount").textContent = rejected;
-
-  renderProducts(allProducts);
-}
-
-function renderProducts(items) {
-  const box = document.getElementById("productsList");
-  box.replaceChildren();
-
-  if (!items.length) {
-    addText(box, "p", "لا توجد منتجات لعرضها.", "empty");
-    return;
-  }
-
-  items.forEach(product => {
-    const card = document.createElement("div");
-    card.className = "item-card";
-
-    const name = product.name || "منتج دون اسم";
-    const status = getProductStatus(product);
-
-    if (product.image_url) {
-      const top = document.createElement("div");
-      top.className = "item-top";
-
-      const image = document.createElement("img");
-      image.className = "product-image";
-      image.src = product.image_url;
-      image.alt = name;
-      image.loading = "lazy";
-      image.onerror = () => image.remove();
-
-      top.appendChild(image);
-      addText(top, "h3", name);
-      card.appendChild(top);
-    } else {
-      addText(card, "h3", name);
-    }
-
-    addText(card, "p", "السعر: " + (product.price ?? "غير محدد") + " د.ت");
-    addText(card, "p", "التصنيف: " + (product.category || "غير محدد"));
-
-    addText(card, "p", "الحالة: " + (
-      status === "approved" ? "مقبول ومنشور" :
-      status === "rejected" ? "مرفوض" : "قيد الانتظار"
-    ), "badge");
-
-    addText(card, "p", "معرّف المتجر: " + (product.store_id || "غير متوفر"));
-
-    if (product.governorate) {
-      addText(card, "p", "الولاية: " + product.governorate);
-    }
-
-    if (product.condition) {
-      addText(card, "p", "نوع المنتج: " + product.condition);
-    }
-
-    if (product.product_url) {
-      const link = document.createElement("a");
-      link.href = product.product_url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "رابط المنتج الأصلي";
-      link.style.color = "var(--gold-light)";
-      card.appendChild(link);
-    }
-
-    if (status === "pending") {
-      const actions = document.createElement("div");
-      actions.className = "actions";
-
-      const yes = document.createElement("button");
-      yes.className = "approve";
-      yes.textContent = "قبول ونشر المنتج";
-      yes.onclick = () => reviewProduct(product.id, "approved", yes);
-
-      const no = document.createElement("button");
-      no.className = "reject";
-      no.textContent = "رفض المنتج";
-      no.onclick = () => reviewProduct(product.id, "rejected", no);
-
-      actions.append(yes, no);
-      card.appendChild(actions);
-    }
-
-    box.appendChild(card);
-  });
-}
-
-async function reviewProduct(id, decision, clickedButton) {
-  const actionName = decision === "approved"
-    ? "قبول المنتج ونشره"
-    : "رفض المنتج";
-
-  if (!confirm("هل تريدين بالفعل " + actionName + "؟")) return;
-
-  clickedButton.disabled = true;
-  setStatus("جارٍ تحديث حالة المنتج...");
-
+async function restoreAdminSession() {
   try {
-    const { error } = await db.rpc("admin_review_product", {
-      p_product_id: id,
-      p_status: decision
-    });
+    const { data, error } = await db.auth.getSession();
 
     if (error) throw error;
+    if (!data.session) return;
 
-    setStatus(decision === "approved"
-      ? "تم قبول المنتج ونشره."
-      : "تم رفض المنتج."
-    );
+    currentUserId = data.session.user.id;
 
-    await loadProducts();
+    await verifyAdmin();
+    await enterDashboard();
 
   } catch (error) {
-    setStatus("تعذر تحديث المنتج: " + error.message);
-    clickedButton.disabled = false;
+    await db.auth.signOut();
+    currentUserId = null;
+
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("adminLayout").classList.add("hidden");
+    document.getElementById("loginStatus").textContent =
+      "تعذر استعادة الجلسة: " + error.message;
   }
 }
 
-function filterProducts() {
-  const query = document.getElementById("productSearch").value.trim().toLowerCase();
-
-  renderProducts(allProducts.filter(product =>
-    [product.name, product.category, product.description, product.governorate]
-      .some(value => String(value || "").toLowerCase().includes(query))
-  ));
-}
+/* =====================================
+   LOGOUT
+===================================== */
 
 async function logout() {
   try {
@@ -975,6 +331,7 @@ async function logout() {
 
     document.getElementById("adminLayout").classList.add("hidden");
     document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("password").value = "";
     document.getElementById("loginStatus").textContent =
       "تم تسجيل الخروج بنجاح.";
 
@@ -983,8 +340,374 @@ async function logout() {
   }
 }
 
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const section = document.getElementById(sectionId);
+  if (section) section.classList.add("active");
+
+  const navButton = document.querySelector(
+    '.nav-button[data-target="' + sectionId + '"]'
+  );
+
+  if (navButton) navButton.classList.add("active");
+
+  const titles = {
+    overview: "نظرة عامة",
+    requests: "طلبات تسجيل المتاجر",
+    stores: "إدارة المتاجر",
+    products: "إدارة المنتجات",
+    visitors: "الزوار والتحليلات"
+  };
+
+  document.getElementById("pageTitle").textContent =
+    titles[sectionId] || "لوحة التحكم";
+}
+
+document.querySelectorAll(".nav-button").forEach(button => {
+  button.addEventListener("click", () => {
+    showSection(button.dataset.target);
+  });
+});
+
+/* =====================================
+   LOAD ALL DATA
+===================================== */
+
+async function loadAll() {
+  const status = document.getElementById("globalStatus");
+  status.textContent = "جارٍ تحديث بيانات المنصة...";
+
+  try {
+    await Promise.all([
+      loadRequests(),
+      loadStores(),
+      loadProducts()
+    ]);
+
+    updateStatistics();
+    status.textContent = "تم تحديث البيانات بنجاح.";
+
+  } catch (error) {
+    status.textContent = "حدث خطأ أثناء تحميل البيانات: " + error.message;
+  }
+}
+
+/* =====================================
+   STORE REGISTRATION REQUESTS
+===================================== */
+
+async function loadRequests() {
+  const container = document.getElementById("requestsList");
+  container.textContent = "جارٍ تحميل الطلبات...";
+
+  const { data, error } = await db
+    .from("store_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const requests = data || [];
+
+  const pending = requests.filter(item => item.status === "pending");
+
+  document.getElementById("requestsCount").textContent = pending.length;
+
+  if (!requests.length) {
+    container.innerHTML = '<div class="empty">لا توجد طلبات تسجيل حاليًا.</div>';
+    return;
+  }
+
+  container.innerHTML = requests.map(item => {
+    const statusLabel = {
+      pending: "قيد المراجعة",
+      approved: "مقبول",
+      rejected: "مرفوض"
+    }[item.status] || item.status;
+
+    return `
+      <div class="item-card">
+        <h3>${escapeHTML(item.store_name)}</h3>
+        <p>
+          <strong>البريد:</strong> ${escapeHTML(item.email)}<br>
+          <strong>الهاتف:</strong> ${escapeHTML(item.phone)}<br>
+          <strong>الولاية:</strong> ${escapeHTML(item.governorate)}<br>
+          <strong>الوصف:</strong> ${escapeHTML(item.description)}<br>
+          <strong>تاريخ الطلب:</strong> ${escapeHTML(item.created_at)}
+        </p>
+        <span class="badge">${escapeHTML(statusLabel)}</span>
+        ${
+          item.status === "pending"
+          ? `
+            <div class="actions">
+              <button class="approve" onclick="reviewStoreRequest('${item.id}','approved')">
+                قبول المتجر
+              </button>
+              <button class="reject" onclick="reviewStoreRequest('${item.id}','rejected')">
+                رفض الطلب
+              </button>
+            </div>
+          `
+          : ""
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+async function reviewStoreRequest(requestId, decision) {
+  const message = decision === "approved"
+    ? "هل تريد قبول هذا المتجر؟"
+    : "هل تريد رفض طلب هذا المتجر؟";
+
+  if (!confirm(message)) return;
+
+  try {
+    const { error } = await db.rpc("admin_review_store_request", {
+      p_request_id: requestId,
+      p_status: decision
+    });
+
+    if (error) throw error;
+
+    alert("تم تنفيذ القرار بنجاح.");
+    await loadAll();
+
+  } catch (error) {
+    alert("تعذر تنفيذ القرار: " + error.message);
+  }
+}
+
+/* =====================================
+   STORES
+===================================== */
+
+async function loadStores() {
+  const container = document.getElementById("storesList");
+  container.textContent = "جارٍ تحميل المتاجر...";
+
+  const { data, error } = await db
+    .from("stores")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  allStores = data || [];
+
+  document.getElementById("storesCount").textContent =
+    allStores.length;
+
+  renderStores(allStores);
+}
+
+function renderStores(stores) {
+  const container = document.getElementById("storesList");
+
+  if (!stores.length) {
+    container.innerHTML = '<div class="empty">لا توجد متاجر.</div>';
+    return;
+  }
+
+  container.innerHTML = stores.map(store => `
+    <div class="item-card">
+      <h3>${escapeHTML(store.name || store.store_name || "متجر دون اسم")}</h3>
+      <p>
+        <strong>الهاتف:</strong> ${escapeHTML(store.phone)}<br>
+        <strong>الولاية:</strong> ${escapeHTML(store.governorate)}<br>
+        <strong>الوصف:</strong> ${escapeHTML(store.description)}
+      </p>
+      <span class="badge">
+        ${store.approved ? "متجر مقبول" : "غير مقبول"}
+      </span>
+    </div>
+  `).join("");
+}
+
+function filterStores() {
+  const search = document.getElementById("storeSearch").value.toLowerCase();
+
+  const filtered = allStores.filter(store => {
+    const content = [
+      store.name,
+      store.store_name,
+      store.phone,
+      store.governorate
+    ].join(" ").toLowerCase();
+
+    return content.includes(search);
+  });
+
+  renderStores(filtered);
+}
+
+/* =====================================
+   PRODUCTS
+===================================== */
+
+async function loadProducts() {
+  const container = document.getElementById("productsList");
+  container.textContent = "جارٍ تحميل المنتجات...";
+
+  const { data, error } = await db
+    .from("products")
+    .select("*, stores(name)")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  allProducts = data || [];
+
+  renderProducts(allProducts);
+  updateStatistics();
+}
+
+function getProductStatus(product) {
+  if (product.review_status === "rejected") return "مرفوض";
+  if (product.active === true || product.review_status === "approved") return "منشور";
+  return "قيد المراجعة";
+}
+
+function renderProducts(products) {
+  const container = document.getElementById("productsList");
+
+  if (!products.length) {
+    container.innerHTML = '<div class="empty">لا توجد منتجات.</div>';
+    return;
+  }
+
+  container.innerHTML = products.map(product => {
+    const pending =
+      product.active !== true &&
+      product.review_status !== "rejected" &&
+      product.review_status !== "approved";
+
+    const status = getProductStatus(product);
+
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          ${
+            product.image_url
+            ? `<img class="product-image" src="${escapeHTML(product.image_url)}" alt="صورة المنتج" onerror="this.style.display='none'">`
+            : ""
+          }
+          <div>
+            <h3>${escapeHTML(product.name)}</h3>
+            <span class="badge">${escapeHTML(status)}</span>
+          </div>
+        </div>
+        <p>
+          <strong>السعر:</strong> ${escapeHTML(product.price)} د.ت<br>
+          <strong>الفئة:</strong> ${escapeHTML(product.category)}<br>
+          <strong>الحالة:</strong> ${escapeHTML(product.condition)}<br>
+          <strong>الولاية:</strong> ${escapeHTML(product.governorate)}<br>
+          <strong>المتجر:</strong> ${escapeHTML(product.stores?.name || "غير محدد")}
+        </p>
+        ${
+          pending
+          ? `
+            <div class="actions">
+              <button class="approve" onclick="reviewProduct('${product.id}','approved')">
+                قبول ونشر
+              </button>
+              <button class="reject" onclick="reviewProduct('${product.id}','rejected')">
+                رفض المنتج
+              </button>
+            </div>
+          `
+          : ""
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+function filterProducts() {
+  const search = document.getElementById("productSearch").value.toLowerCase();
+
+  const filtered = allProducts.filter(product => {
+    const content = [
+      product.name,
+      product.category,
+      product.governorate,
+      product.condition
+    ].join(" ").toLowerCase();
+
+    return content.includes(search);
+  });
+
+  renderProducts(filtered);
+}
+
+async function reviewProduct(productId, decision) {
+  const message = decision === "approved"
+    ? "هل تريد قبول المنتج ونشره؟"
+    : "هل تريد رفض هذا المنتج؟";
+
+  if (!confirm(message)) return;
+
+  try {
+    const { error } = await db.rpc("admin_review_product", {
+      p_product_id: productId,
+      p_status: decision
+    });
+
+    if (error) throw error;
+
+    alert("تم تحديث حالة المنتج بنجاح.");
+    await loadAll();
+
+  } catch (error) {
+    alert("تعذر تحديث المنتج: " + error.message);
+  }
+}
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+function updateStatistics() {
+  document.getElementById("storesCount").textContent =
+    allStores.length;
+
+  document.getElementById("productsCount").textContent =
+    allProducts.length;
+
+  document.getElementById("activeProductsCount").textContent =
+    allProducts.filter(product => product.active === true).length;
+
+  document.getElementById("pendingProductsCount").textContent =
+    allProducts.filter(product =>
+      product.active !== true &&
+      product.review_status !== "rejected" &&
+      product.review_status !== "approved"
+    ).length;
+
+  document.getElementById("rejectedProductsCount").textContent =
+    allProducts.filter(product =>
+      product.review_status === "rejected"
+    ).length;
+}
+
+/* =====================================
+   START
+===================================== */
+
 document.addEventListener("DOMContentLoaded", restoreAdminSession);
+
 </script>
-  
 </body>
-</html>
+  </html>
+  
