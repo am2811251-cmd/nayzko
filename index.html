@@ -435,6 +435,34 @@ header{
   gap:12px;
   margin-bottom:30px;
 }
+
+.category-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto;
+}
+
+.category-buttons button {
+  background: #151112;
+  color: #d6b66b;
+  border: 1px solid #a88945;
+  border-radius: 25px;
+  padding: 11px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.category-buttons button:hover,
+.category-buttons button.active {
+  background: linear-gradient(135deg, #d6b66b, #9d7735);
+  color: #090909;
+  border-color: #e5c77e;
+  box-shadow: 0 0 14px rgba(214, 182, 107, 0.3);
+}
+  
 .products{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
@@ -1385,7 +1413,15 @@ footer::before{
       قارن واكتشف اختياراتك من المتاجر التونسية.
     </p>
   </div>
-
+<div class="category-buttons">
+  <button type="button" data-category="">الكل</button>
+  <button type="button" data-category="نساء">النساء</button>
+  <button type="button" data-category="رجال">الرجال</button>
+  <button type="button" data-category="أطفال">الأطفال</button>
+  <button type="button" data-category="أثاث">الأثاث</button>
+  <button type="button" data-category="مواد تجميل">مواد التجميل</button>
+  <button type="button" data-category="مطبخ">المطبخ</button>
+</div>
   <div class="filters">
     <input id="search" type="search"
       data-i18n-placeholder="page.searchPlaceholder"
@@ -1660,13 +1696,38 @@ const NAYZKO_SEARCH = (() => {
 
   return { normalize, matches };
 })();
+ 
+/* CATEGORY BUTTONS */
+
+document.querySelectorAll(".category-buttons button")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    const selectedCategory = button.dataset.category;
+
+    const categorySelect = document.getElementById("category");
+
+    categorySelect.value = selectedCategory;
+
+    document.querySelectorAll(".category-buttons button")
+      .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderProducts();
+  });
+});
   
 function renderProducts() {
   const term = document.getElementById("search")
     .value.trim().toLowerCase();
 
-  const category = document.getElementById("category").value;
-  const condition = document.getElementById("condition").value;
+  const activeButton = document.querySelector(
+  ".category-buttons button.active"
+);
+
+const category = activeButton
+  ? activeButton.dataset.category
+  : document.getElementById("category").value;const condition = document.getElementById("condition").value;
   const sort = document.getElementById("sort").value;
 
 
