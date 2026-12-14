@@ -2127,16 +2127,22 @@ async function checkMerchantLogin() {
       button.textContent = "🏬 متجري: " + (store.name || "متجري");
       button.href = "shop.html?id=" + encodeURIComponent(store.id);
       button.classList.remove("hidden");
-      logoutButton.style.display = "inline-block";
-
+      logoutButton.classList.remove("hidden");
     } else {
       button.textContent = "🏬 مساحة التجار";
       button.href = "store-dashboard.html";
-      logoutButton.style.display = "none";
+      button.classList.add("hidden");
+      logoutButton.classList.add("hidden");
     }
 
-  } catch (error) {
+} catch (error) {
     console.error("Merchant session:", error);
+
+    const button = document.querySelector(".merchant-link");
+    const logoutButton = document.querySelector(".merchant-logout");
+
+    if (button) button.classList.add("hidden");
+    if (logoutButton) logoutButton.classList.add("hidden");
   }
       }
 checkMerchantLogin();
