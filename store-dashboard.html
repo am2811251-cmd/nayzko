@@ -180,8 +180,35 @@ label{color:#d7c6a5;font-size:14px}
     <button class="danger" onclick="logout()">تسجيل الخروج</button>
   </div>
 
-  <div class="panel">
-    <h2>إضافة منتج جديد</h2>
+    <div class="panel">
+    <h2>ماذا تريد أن تفعل اليوم؟</h2>
+
+    <div class="store-actions">
+      <button type="button" onclick="visitMyStore()">
+        <span>🏬</span>
+        زيارة متجري
+      </button>
+
+      <button type="button" onclick="showStoreSection('singleProduct')">
+        <span>➕</span>
+        إضافة منتج واحد
+      </button>
+
+      <button type="button" onclick="showStoreSection('multipleProducts')">
+        <span>📦</span>
+        إضافة عدة منتجات
+      </button>
+
+      <button type="button" onclick="showStoreSection('manageProducts')">
+        <span>📋</span>
+        إدارة منتجاتي
+      </button>
+    </div>
+  </div>
+
+  <div id="singleProduct">
+    <div class="panel">
+      <h2>إضافة منتج جديد</h2>
 
     <form id="productForm">
       <label>اسم المنتج</label>
@@ -247,9 +274,11 @@ label{color:#d7c6a5;font-size:14px}
       <button id="addProductButton" type="submit">إرسال المنتج للمراجعة</button>
     </form>
 
-    <div id="productMessage" class="message"></div>
+<div id="productMessage" class="message"></div>
   </div>
+</div>
 
+<div id="multipleProducts" class="hidden">
   <div class="panel">
     <h2>استيراد مجموعة منتجات</h2>
     <p>يمكنك استيراد المنتجات باستخدام ملف CSV.</p>
@@ -260,10 +289,14 @@ label{color:#d7c6a5;font-size:14px}
     <div id="importMessage" class="message"></div>
   </div>
 
+  </div>
+
+<div id="manageProducts" class="hidden">
   <div class="panel">
     <h2>منتجات متجري</h2>
     <div id="productsList" class="grid"></div>
   </div>
+</div>
 
 </section>
 
@@ -275,6 +308,25 @@ const db = window.NAYZKO_DB;
 let currentStore = null;
 
 const $ = id => document.getElementById(id);
+function showStoreSection(sectionId) {
+  const sections = [
+    "singleProduct",
+    "multipleProducts",
+    "manageProducts"
+  ];
+
+  sections.forEach(id => {
+    const section = $(id);
+    if (section) {
+      section.classList.toggle("hidden", id !== sectionId);
+    }
+  });
+
+  $(sectionId)?.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+  }  
 
 function showMessage(id, message) {
   const box = $(id);
