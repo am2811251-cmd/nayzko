@@ -2126,8 +2126,19 @@ async function checkMerchantLogin() {
                           }
 
 checkMerchantLogin();
-window.NAYZKO_DB.auth.onAuthStateChange(() => {
-  checkMerchantLogin();
+window.NAYZKO_DB.auth.onAuthStateChange((event, session) => {
+  const button = document.querySelector(".merchant-link");
+  const logoutButton = document.querySelector(".merchant-logout");
+
+  if (!button || !logoutButton) return;
+
+  if (session) {
+    button.textContent = "🏬 الدخول إلى متجري";
+    logoutButton.style.display = "inline-block";
+  } else {
+    button.textContent = "🏬 مساحة التجار";
+    logoutButton.style.display = "none";
+  }
 });
 async function merchantLogout() {
   const { error } = await window.NAYZKO_DB.auth.signOut();
