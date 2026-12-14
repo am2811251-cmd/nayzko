@@ -2,200 +2,706 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NAYZKO - Admin</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      margin: 0;
-      padding: 20px;
-    }
-    main {
-      max-width: 700px;
-      margin: 30px auto;
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-    }
-    input, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      margin: 8px 0;
-      border-radius: 8px;
-    }
-    input { border: 1px solid #ccc; }
-    button {
-      border: 0;
-      background: #222;
-      color: white;
-      cursor: pointer;
-    }
-    .request {
-      border: 1px solid #ddd;
-      padding: 15px;
-      margin: 12px 0;
-      border-radius: 10px;
-    }
-    .approve { background: #16834a; }
-    .reject { background: #b83232; }
-    #requests { margin-top: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>NAYZKO | Admin Control Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#090909;
+  --panel:#151112;
+  --gold:#d5ad62;
+  --gold-light:#f0d49a;
+  --text:#f5ead7;
+  --muted:#aa9a84;
+  --border:#80683d70;
+  --red:#bd4949;
+  --green:#299b68;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at top,#57212b35,transparent 55%),
+    var(--bg);
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* LOGIN */
+.login-wrap{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;
+  max-width:420px;
+  padding:35px;
+  background:linear-gradient(145deg,#201719,#0c0a0a);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:0 20px 70px #0009;
+}
+.logo{
+  color:var(--gold);
+  font-size:35px;
+  font-weight:900;
+  letter-spacing:5px;
+  text-align:center;
+}
+.login-card h2{text-align:center}
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  background:#090909;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:9px;
+  outline:none;
+}
+input:focus{border-color:var(--gold)}
+button{
+  border:0;
+  border-radius:9px;
+  padding:12px 17px;
+  color:#17100a;
+  background:linear-gradient(120deg,#b58b45,#f0d49a);
+  font-weight:bold;
+  transition:.25s;
+}
+button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#loginButton{width:100%;margin-top:12px}
+
+/* LAYOUT */
+.layout{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  min-height:100vh;
+}
+.sidebar{
+  background:linear-gradient(180deg,#171112,#090909);
+  border-left:1px solid var(--border);
+  padding:25px 16px;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.brand{
+  text-align:center;
+  color:var(--gold);
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:4px;
+  padding:12px 0 28px;
+}
+.sidebar small{
+  display:block;
+  color:var(--muted);
+  text-align:center;
+  margin-top:-18px;
+  margin-bottom:25px;
+}
+.nav-button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:right;
+  margin:6px 0;
+  background:transparent;
+  color:var(--muted);
+  border:1px solid transparent;
+}
+.nav-button.active,
+.nav-button:hover{
+  color:var(--gold-light);
+  background:#d5ad6215;
+  border-color:var(--border);
+}
+.logout{
+  width:100%;
+  margin-top:30px;
+  background:#522027;
+  color:#fff;
+}
+main{min-width:0;padding:30px}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:30px;
+}
+.topbar h1{margin:0;font-size:25px}
+.topbar p{color:var(--muted);margin:7px 0}
+.status{
+  color:var(--gold-light);
+  font-size:13px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+.section{display:none}
+.section.active{display:block}
+.section-title{margin:0 0 20px;font-size:22px}
+
+/* STATS */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:25px;
+}
+.stat-card,.panel,.item-card{
+  background:
+    radial-gradient(circle at top right,#6d26301c,transparent 65%),
+    linear-gradient(145deg,#1b1516,#0d0b0b);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 12px 35px #0005;
+}
+.stat-card small{color:var(--muted)}
+.stat-number{
+  color:var(--gold-light);
+  font-size:30px;
+  font-weight:bold;
+  margin-top:12px;
+}
+.stat-icon{font-size:23px}
+.panel{margin-bottom:22px}
+.panel h3{margin-top:0;color:var(--gold-light)}
+.item-card{margin:12px 0;padding:17px}
+.item-card p{line-height:1.8;overflow-wrap:anywhere}
+.item-card strong{color:var(--gold-light)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1;min-width:100px}
+.approve{background:var(--green);color:white}
+.reject{background:var(--red);color:white}
+.refresh{background:#34271c;color:var(--gold-light);border:1px solid var(--border)}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:35px}
+.badge{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  background:#d5ad6218;
+  color:var(--gold-light);
+}
+.product-image{
+  width:75px;height:75px;
+  object-fit:cover;
+  border-radius:9px;
+  border:1px solid var(--border);
+}
+.item-top{
+  display:flex;
+  gap:14px;
+  align-items:center;
+}
+.search{
+  max-width:400px;
+  margin-bottom:15px;
+}
+.notice{
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:var(--muted);
+  line-height:1.8;
+}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{
+    position:relative;
+    height:auto;
+    border-left:0;
+    border-bottom:1px solid var(--border);
+  }
+  .brand{padding-bottom:20px}
+  .sidebar nav{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+  }
+  .logout{margin-top:12px}
+  main{padding:20px 14px}
+}
+@media(max-width:550px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat-card{padding:14px}
+  .stat-number{font-size:25px}
+  .topbar h1{font-size:21px}
+}
+</style>
 </head>
+
 <body>
+
+<section class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">NAYZKO</div>
+    <h2>مركز تحكم المسؤول</h2>
+    <p class="muted">تسجيل الدخول إلى لوحة الإدارة</p>
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button id="loginButton" onclick="login()">دخول إلى لوحة التحكم</button>
+    <p class="status" id="loginStatus"></p>
+  </div>
+</section>
+
+<div class="layout hidden" id="adminLayout">
+
+  <aside class="sidebar">
+    <div class="brand">NAYZKO</div>
+    <small>ADMIN CONTROL CENTER</small>
+
+    <nav>
+      <button class="nav-button active" data-target="overview">◈ الرئيسية</button>
+      <button class="nav-button" data-target="requests">▤ طلبات التسجيل</button>
+      <button class="nav-button" data-target="stores">▣ المتاجر</button>
+      <button class="nav-button" data-target="products">◇ المنتجات</button>
+      <button class="nav-button" data-target="visitors">◉ الزوار والتحليلات</button>
+    </nav>
+
+    <button class="logout" onclick="logout()">تسجيل الخروج</button>
+  </aside>
+
   <main>
-    <h1>NAYZKO</h1>
-    <h2>لوحة إدارة المتاجر</h2>
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">نظرة عامة</h1>
+        <p>مرحبًا بك في مركز إدارة NAYZKO</p>
+      </div>
+      <button class="refresh" onclick="loadAll()">↻ تحديث البيانات</button>
+    </header>
 
-    <section id="login">
-      <h3>تسجيل دخول المسؤول</h3>
-      <input id="email" type="email" placeholder="البريد الإلكتروني">
-      <input id="password" type="password" placeholder="كلمة المرور">
-      <button onclick="login()">دخول</button>
+    <section class="section active" id="overview">
+      <h2 class="section-title">ملخص المنصة</h2>
+
+      <div class="stats">
+        <div class="stat-card">
+          <span class="stat-icon">▣</span>
+          <small>المتاجر</small>
+          <div class="stat-number" id="storesCount">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">▤</span>
+          <small>طلبات التسجيل المعلقة</small>
+          <div class="stat-number" id="requestsCount">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">◇</span>
+          <small>إجمالي المنتجات</small>
+          <div class="stat-number" id="productsCount">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✓</span>
+          <small>المنتجات المنشورة</small>
+          <div class="stat-number" id="activeProductsCount">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">◷</span>
+          <small>منتجات تنتظر المراجعة</small>
+          <div class="stat-number" id="pendingProductsCount">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">◉</span>
+          <small>الزوار</small>
+          <div class="stat-number">قريبًا</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>آخر النشاطات</h3>
+        <p class="muted">يمكنك متابعة طلبات المتاجر والمنتجات من الأقسام الجانبية.</p>
+        <button onclick="showSection('requests')">مراجعة طلبات التسجيل</button>
+        <button class="refresh" onclick="showSection('products')">عرض المنتجات</button>
+      </div>
     </section>
 
-    <section id="dashboard" hidden>
-      <h3>طلبات تسجيل المتاجر</h3>
-      <button onclick="loadRequests()">تحديث الطلبات</button>
-      <div id="requests"></div>
-      <button onclick="logout()">تسجيل الخروج</button>
+    <section class="section" id="requests">
+      <h2 class="section-title">طلبات تسجيل المتاجر</h2>
+      <div class="panel">
+        <button class="refresh" onclick="loadRequests()">تحديث الطلبات</button>
+        <div id="requestsList" class="muted">جارٍ التحميل...</div>
+      </div>
     </section>
 
-    <p id="status"></p>
+    <section class="section" id="stores">
+      <h2 class="section-title">إدارة المتاجر</h2>
+      <div class="panel">
+        <input class="search" id="storeSearch" placeholder="ابحث عن متجر..." oninput="filterStores()">
+        <div id="storesList" class="muted">جارٍ التحميل...</div>
+      </div>
+    </section>
+
+    <section class="section" id="products">
+      <h2 class="section-title">إدارة المنتجات</h2>
+      <div class="panel">
+        <input class="search" id="productSearch" placeholder="ابحث عن منتج..." oninput="filterProducts()">
+        <div id="productsList" class="muted">جارٍ التحميل...</div>
+      </div>
+    </section>
+
+    <section class="section" id="visitors">
+      <h2 class="section-title">الزوار والتحليلات</h2>
+      <div class="panel">
+        <h3>إحصائيات الزيارات</h3>
+        <div class="notice">
+          نظام قياس الزوار لم يتم تفعيله بعد. سنضيف جدولًا خاصًا بالزيارات في قاعدة البيانات، ثم نعرض عدد الزوار اليوم وإجمالي الزيارات والصفحات الأكثر مشاهدة هنا.
+          <br><br>
+          لن نعرض أرقامًا تقديرية على أنها زيارات حقيقية.
+        </div>
+      </div>
+    </section>
+
+    <p class="status" id="globalStatus"></p>
   </main>
-  
+</div>
+
 <script>
 const SUPABASE_URL = "https://trohpxnitoxnrzbndnha.supabase.co";
+
+/* ضعي هنا نفس مفتاح Supabase publishable الموجود في ملفك القديم */
 const SUPABASE_KEY = "sb_publishable_4XdlsmIVue1Omm0ltArn0g_Ztxe0da-";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY,
   {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
     }
   }
 );
 
-async function login() {
-  const status = document.getElementById("status");
-  status.textContent = "جارٍ تسجيل الدخول...";
+let currentUserId = null;
+let allStores = [];
+let allProducts = [];
 
-  const { error } = await db.auth.signInWithPassword({
-    email: document.getElementById("email").value.trim(),
-    password: document.getElementById("password").value
+const titles = {
+  overview:"نظرة عامة",
+  requests:"طلبات تسجيل المتاجر",
+  stores:"إدارة المتاجر",
+  products:"إدارة المنتجات",
+  visitors:"الزوار والتحليلات"
+};
+
+document.querySelectorAll(".nav-button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    showSection(button.dataset.target);
+  });
+});
+
+function showSection(id){
+  document.querySelectorAll(".section").forEach(section=>{
+    section.classList.toggle("active",section.id===id);
   });
 
-  if (error) {
-    status.textContent = "خطأ في الدخول: " + error.message;
-    return;
-  }
-  const { data: userData } = await db.auth.getUser();
-  currentUserId = userData.user.id;
-  const { data, error: adminError } = await db.rpc("is_admin");
+  document.querySelectorAll(".nav-button").forEach(button=>{
+    button.classList.toggle("active",button.dataset.target===id);
+  });
 
-  if (adminError || data !== true) {
-    await db.auth.signOut();
-    status.textContent = "هذا الحساب ليس مسؤولاً.";
-    return;
-  }
-
-  document.getElementById("login").hidden = true;
-  document.getElementById("dashboard").hidden = false;
-  status.textContent = "تم تسجيل الدخول بنجاح.";
-  loadRequests();
+  document.getElementById("pageTitle").textContent=titles[id] || "NAYZKO";
 }
 
-async function loadRequests() {
-  const box = document.getElementById("requests");
-  box.textContent = "جارٍ تحميل الطلبات...";
+function setStatus(message){
+  document.getElementById("globalStatus").textContent=message;
+}
 
-  const { data, error } = await db
+function addText(parent,tag,text,className){
+  const element=document.createElement(tag);
+  element.textContent=text ?? "";
+  if(className) element.className=className;
+  parent.appendChild(element);
+  return element;
+}
+
+async function login(){
+  const status=document.getElementById("loginStatus");
+  const button=document.getElementById("loginButton");
+
+  if(SUPABASE_KEY.includes("ضعي_هنا")){
+    status.textContent="ضعي مفتاح Supabase الحالي أولًا داخل الكود.";
+    return;
+  }
+
+  button.disabled=true;
+  status.textContent="جارٍ تسجيل الدخول...";
+
+  try{
+    const {error}=await db.auth.signInWithPassword({
+      email:document.getElementById("email").value.trim(),
+      password:document.getElementById("password").value
+    });
+
+    if(error) throw error;
+
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError || !userData.user) throw userError || new Error("تعذر التحقق من الحساب");
+
+    const {data,isAdminError}=await db.rpc("is_admin");
+
+    if(isAdminError) throw isAdminError;
+
+    if(data!==true){
+      await db.auth.signOut();
+      throw new Error("هذا الحساب ليس مسؤولًا.");
+    }
+
+    currentUserId=userData.user.id;
+
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("adminLayout").classList.remove("hidden");
+
+    await loadAll();
+  }catch(error){
+    status.textContent="تعذر الدخول: "+error.message;
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function loadAll(){
+  setStatus("جارٍ تحديث بيانات المنصة...");
+  await Promise.all([
+    loadRequests(),
+    loadStores(),
+    loadProducts()
+  ]);
+  setStatus("انتهى تحديث البيانات.");
+}
+
+async function loadRequests(){
+  const box=document.getElementById("requestsList");
+  box.textContent="جارٍ تحميل الطلبات...";
+
+  const {data,error}=await db
     .from("store_requests")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at",{ascending:false});
 
-  if (error) {
-    box.textContent = "تعذر تحميل الطلبات: " + error.message;
+  if(error){
+    box.textContent="تعذر تحميل الطلبات: "+error.message;
     return;
   }
 
-  box.innerHTML = "";
+  const pending=data.filter(item=>item.status==="pending").length;
+  document.getElementById("requestsCount").textContent=pending;
 
-  if (!data.length) {
-    box.textContent = "لا توجد طلبات حالياً.";
+  box.replaceChildren();
+
+  if(!data.length){
+    addText(box,"p","لا توجد طلبات تسجيل حاليًا.","empty");
     return;
   }
 
-  data.forEach(request => {
-    const card = document.createElement("div");
-    card.className = "request";
+  data.forEach(request=>{
+    const card=document.createElement("div");
+    card.className="item-card";
 
-    const details = document.createElement("p");
+    addText(card,"h3",request.store_name || "متجر دون اسم");
+    addText(card,"p","البريد: "+(request.email || "غير متوفر"));
+    addText(card,"p","الهاتف: "+(request.phone || "غير متوفر"));
+    addText(card,"p","الولاية: "+(request.governorate || "غير محددة"));
+    addText(card,"p","الوصف: "+(request.description || "لا يوجد"));
+    addText(card,"p","الحالة: "+(request.status || "غير معروفة"),"badge");
 
-details.textContent =
-  "المتجر: " + request.store_name +
-  " | البريد: " + request.email +
-  " | الهاتف: " + (request.phone || "غير متوفر") +
-  " | الولاية: " + (request.governorate || "غير محددة") +
-  " | الوصف: " + (request.description || "لا يوجد وصف") +
-  " | تاريخ الطلب: " + new Date(request.created_at).toLocaleDateString("ar-TN") +
-  " | الحالة: " + request.status;
+    if(request.created_at){
+      addText(card,"p","التاريخ: "+new Date(request.created_at).toLocaleString("ar-TN"));
+    }
 
-card.appendChild(details);
+    if(request.user_id===currentUserId){
+      addText(card,"p","هذا طلب حسابك؛ لا يمكنك مراجعته بنفسك.","muted");
+    }else if(request.status==="pending"){
+      const actions=document.createElement("div");
+      actions.className="actions";
 
-    if (request.user_id === currentUserId) {
-      const note = document.createElement("p");
-      note.textContent = "هذا طلب حسابك؛ لا يمكنك مراجعته بنفسك.";
-      card.appendChild(note);
-    } else if (request.status === "pending") {
-      ["approved", "rejected"].forEach(decision => {
-        const button = document.createElement("button");
-        button.className = decision === "approved" ? "approve" : "reject";
-        button.textContent = decision === "approved" ? "قبول" : "رفض";
-        button.onclick = () => reviewRequest(request.id, decision);
-        card.appendChild(button);
-      });
+      const yes=document.createElement("button");
+      yes.className="approve";
+      yes.textContent="قبول المتجر";
+      yes.onclick=()=>reviewRequest(request.id,"approved");
+
+      const no=document.createElement("button");
+      no.className="reject";
+      no.textContent="رفض الطلب";
+      no.onclick=()=>reviewRequest(request.id,"rejected");
+
+      actions.append(yes,no);
+      card.appendChild(actions);
     }
 
     box.appendChild(card);
   });
 }
 
-let currentUserId = null;
+async function reviewRequest(id,decision){
+  setStatus("جارٍ تحديث الطلب...");
 
-async function reviewRequest(id, decision) {
-  const { error } = await db.rpc("admin_review_store_request", {
-    request_id: id,
-    decision: decision
+  const {error}=await db.rpc("admin_review_store_request",{
+    request_id:id,
+    decision:decision
   });
 
-  if (error) {
-    document.getElementById("status").textContent =
-      "تعذر تحديث الطلب: " + error.message;
+  if(error){
+    setStatus("تعذر تحديث الطلب: "+error.message);
     return;
   }
 
-  document.getElementById("status").textContent = "تم تحديث الطلب.";
-  loadRequests();
+  setStatus("تم تحديث الطلب بنجاح.");
+  await loadAll();
 }
 
-async function logout() {
+async function loadStores(){
+  const box=document.getElementById("storesList");
+  box.textContent="جارٍ تحميل المتاجر...";
+
+  const {data,error}=await db
+    .from("stores")
+    .select("*")
+    .order("id",{ascending:false});
+
+  if(error){
+    box.textContent="تعذر تحميل المتاجر: "+error.message;
+    document.getElementById("storesCount").textContent="—";
+    return;
+  }
+
+  allStores=data || [];
+  document.getElementById("storesCount").textContent=allStores.length;
+  renderStores(allStores);
+}
+
+function renderStores(items){
+  const box=document.getElementById("storesList");
+  box.replaceChildren();
+
+  if(!items.length){
+    addText(box,"p","لا توجد متاجر لعرضها.","empty");
+    return;
+  }
+
+  items.forEach(store=>{
+    const card=document.createElement("div");
+    card.className="item-card";
+
+    addText(card,"h3",store.name || store.store_name || "متجر");
+    addText(card,"p","الهاتف: "+(store.phone || "غير متوفر"));
+    addText(card,"p","الولاية: "+(store.governorate || "غير محددة"));
+    addText(card,"p","الوصف: "+(store.description || "لا يوجد"));
+    addText(card,"p","الحالة: "+(store.approved===true ? "معتمد" : "غير معتمد"),"badge");
+
+    box.appendChild(card);
+  });
+}
+
+function filterStores(){
+  const query=document.getElementById("storeSearch").value.trim().toLowerCase();
+  const filtered=allStores.filter(store=>
+    [store.name,store.store_name,store.email,store.phone,store.governorate]
+      .some(value=>String(value || "").toLowerCase().includes(query))
+  );
+  renderStores(filtered);
+}
+
+async function loadProducts(){
+  const box=document.getElementById("productsList");
+  box.textContent="جارٍ تحميل المنتجات...";
+
+  const {data,error}=await db
+    .from("products")
+    .select("*")
+    .order("id",{ascending:false});
+
+  if(error){
+    box.textContent="تعذر تحميل المنتجات: "+error.message;
+    document.getElementById("productsCount").textContent="—";
+    document.getElementById("activeProductsCount").textContent="—";
+    document.getElementById("pendingProductsCount").textContent="—";
+    return;
+  }
+
+  allProducts=data || [];
+
+  const active=allProducts.filter(product=>product.active===true).length;
+  const pending=allProducts.filter(product=>product.active===false).length;
+
+  document.getElementById("productsCount").textContent=allProducts.length;
+  document.getElementById("activeProductsCount").textContent=active;
+  document.getElementById("pendingProductsCount").textContent=pending;
+
+  renderProducts(allProducts);
+}
+
+function renderProducts(items){
+  const box=document.getElementById("productsList");
+  box.replaceChildren();
+
+  if(!items.length){
+    addText(box,"p","لا توجد منتجات لعرضها.","empty");
+    return;
+  }
+
+  items.forEach(product=>{
+    const card=document.createElement("div");
+    card.className="item-card";
+
+    const name=product.name || product.title || product.product_name || "منتج دون اسم";
+    const price=product.price ?? product.product_price ?? "غير محدد";
+    const category=product.category || "غير محدد";
+
+    addText(card,"h3",name);
+    addText(card,"p","السعر: "+price+" د.ت");
+    addText(card,"p","التصنيف: "+category);
+    addText(card,"p","معرّف المتجر: "+(product.store_id || "غير متوفر"));
+    addText(card,"p","الحالة: "+(product.active===true ? "منشور" : "بانتظار المراجعة"),"badge");
+
+    box.appendChild(card);
+  });
+}
+
+function filterProducts(){
+  const query=document.getElementById("productSearch").value.trim().toLowerCase();
+
+  const filtered=allProducts.filter(product=>
+    [
+      product.name,
+      product.title,
+      product.product_name,
+      product.category,
+      product.description
+    ].some(value=>String(value || "").toLowerCase().includes(query))
+  );
+
+  renderProducts(filtered);
+}
+
+async function logout(){
   await db.auth.signOut();
-  currentUserId = null;
-  document.getElementById("dashboard").hidden = true;
-  document.getElementById("login").hidden = false;
-  document.getElementById("status").textContent = "تم تسجيل الخروج.";
+  currentUserId=null;
+
+  document.getElementById("adminLayout").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("password").value="";
+  document.getElementById("loginStatus").textContent="تم تسجيل الخروج.";
 }
 </script>
+
 </body>
-</html>
-
-
-        
+        </html>
+  
