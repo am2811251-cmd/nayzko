@@ -1432,15 +1432,19 @@ footer::before{
       placeholder="ابحث عن منتج...">
 
     
+
 <select id="category">
   <option value="">الكل</option>
   <option value="نساء">النساء</option>
   <option value="رجال">الرجال</option>
   <option value="أطفال">الأطفال</option>
-  <option value="أثاث">الأثاث</option>
+  <option value="أثاث">الأثاث والمفروشات</option>
   <option value="مواد تجميل">مواد التجميل</option>
   <option value="مطبخ">المطبخ</option>
+  <option value="إلكترونيات">الإلكترونيات</option>
+  <option value="كتب">الكتب والقرطاسية</option>
 </select>
+    
     
 
     <select id="condition">
@@ -1854,6 +1858,33 @@ let list = allProducts.filter(product => {
     container.appendChild(card);
   });
 }
+
+document.querySelectorAll(".category-buttons button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".category-buttons button").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("category").value =
+      button.dataset.category;
+
+    renderProducts();
+  });
+});
+
+document.getElementById("category").addEventListener("change", function() {
+  document.querySelectorAll(".category-buttons button").forEach(btn => {
+    btn.classList.toggle(
+      "active",
+      btn.dataset.category === this.value
+    );
+  });
+
+  renderProducts();
+});
+        
 
 /* STORE REGISTRATION */
 
