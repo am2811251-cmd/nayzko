@@ -260,9 +260,14 @@ header{
   );
     }
 .section-heading p{
-  color:var(--muted);
-  line-height:1.8;
-}
+  color:#c5b9ae;
+  line-height:2.1;
+  font-size:15px;
+  max-width:650px;
+  margin:12px auto 0;
+  letter-spacing:.3px;
+  text-align:center;
+  }
 .roles{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
@@ -306,11 +311,14 @@ header{
 }
 
 .role-card:hover{
-  transform:translateY(-9px);
+  transform:translateY(-10px) scale(1.015);
   border-color:var(--light-gold);
+  background:
+    radial-gradient(circle at 50% 0%,#c6a15b20,transparent 60%),
+    linear-gradient(145deg,#2b1c1d,#100d0d);
   box-shadow:
-    0 18px 45px #0009,
-    0 0 25px #c6a15b20;
+    0 22px 50px #000a,
+    0 0 30px #c6a15b35;
 }
 
 .role-card .symbol{
@@ -571,7 +579,11 @@ footer .logo{font-size:25px}
   }
 .role-card{
   isolation:isolate;
-  box-shadow:0 10px 35px #0008;
+  box-shadow:
+    0 12px 35px #0009,
+    inset 0 0 25px #c6a15b08;
+  outline:1px solid #c6a15b20;
+  outline-offset:-5px;
 }
 
 .role-card::after{
@@ -806,6 +818,32 @@ header::after{
     transition:none;
   }
   }
+@keyframes headingReveal{
+  from{
+    opacity:0;
+    transform:translateY(18px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.section-heading h2{
+  animation:headingReveal .8s ease both;
+}
+
+.section-heading p{
+  animation:headingReveal 1s ease both;
+  animation-delay:.15s;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .section-heading h2,
+  .section-heading p{
+    animation:none;
+  }
+}
 </style>
 </head>
 
