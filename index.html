@@ -1283,9 +1283,19 @@ footer::before{
 <body>
 
 <header>
-<a href="store-dashboard.html" class="merchant-link">
-  🏬 مساحة التجار
-</a>
+<div class="merchant-actions">
+  <a href="store-dashboard.html" class="merchant-link">
+    🏬 مساحة التجار
+  </a>
+
+  <button
+    type="button"
+    class="merchant-logout hidden"
+    onclick="merchantLogout()">
+    تسجيل الخروج
+  </button>
+</div>
+  
   <div>
     <div class="logo">NAYZKO</div>
     <div class="tagline" data-i18n="home.tagline">الأزياء تجربة متكاملة</div>
@@ -2095,6 +2105,21 @@ async function checkMerchantLogin() {
 }
 
 checkMerchantLogin();
+async function merchantLogout() {
+  const { error } = await window.NAYZKO_DB.auth.signOut();
+
+  if (error) {
+    alert("تعذّر تسجيل الخروج.");
+    return;
+  }
+
+  const button = document.querySelector(".merchant-link");
+
+  if (button) {
+    button.textContent = "🏬 مساحة التجار";
+    button.href = "store-dashboard.html";
+  }
+}
 </script>
 
 </body>
