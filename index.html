@@ -934,6 +934,98 @@ header::after{
   background:#171112;
   color:#f5ead7;
   }
+button,
+.gold-button,
+a.gold-button{
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    filter .25s ease;
+}
+
+button:hover,
+.gold-button:hover,
+a.gold-button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px #d5ad6240;
+  filter:brightness(1.08);
+}
+
+button:active,
+.gold-button:active,
+a.gold-button:active{
+  transform:scale(.97);
+  }
+a{
+  transition:
+    color .25s ease,
+    opacity .25s ease;
+}
+
+a:hover{
+  color:#e5c47d;
+}
+
+a:focus-visible{
+  outline:2px solid #d5ad62;
+  outline-offset:4px;
+  border-radius:4px;
+  }
+@keyframes sectionReveal{
+  from{
+    opacity:0;
+    transform:translateY(18px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.hero,
+.panel,
+.section{
+  animation:sectionReveal .8s ease both;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .hero,
+  .panel,
+  .section{
+    animation:none;
+  }
+  }
+.product-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+
+.product-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  border:1px solid transparent;
+  pointer-events:none;
+  transition:border-color .3s ease,box-shadow .3s ease;
+}
+
+.product-card:hover::after{
+  border-color:#d5ad6280;
+  box-shadow:inset 0 0 22px #d5ad6210;
+  }
+.product-image{
+  overflow:hidden;
+}
+
+.product-image img{
+  transition:transform .6s cubic-bezier(.2,.7,.2,1);
+}
+
+.product-card:hover .product-image img{
+  transform:scale(1.07);
+  }
 </style>
 </head>
 
