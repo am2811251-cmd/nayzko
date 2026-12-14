@@ -1277,6 +1277,23 @@ footer::before{
   transform: translateY(-2px);
   box-shadow: 0 5px 18px #d6b36a55;
   }
+.merchant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.merchant-logout {
+  background: #762d35;
+  color: white;
+  border: 1px solid #a33b45;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  }
 </style>
 </head>
 
@@ -2091,20 +2108,27 @@ async function checkMerchantLogin() {
     if (error) throw error;
 
     const button = document.querySelector(".merchant-link");
+    const logoutButton = document.querySelector(".merchant-logout");
 
-    if (!button) return;
+    if (!button || !logoutButton) return;
 
     if (data.session) {
       button.textContent = "🏬 الدخول إلى متجري";
+      logoutButton.style.display = "inline-block";
     } else {
       button.textContent = "🏬 مساحة التجار";
+      logoutButton.style.display = "none";
     }
+
   } catch (error) {
     console.error("Merchant session:", error);
   }
-}
+                          }
 
 checkMerchantLogin();
+window.NAYZKO_DB.auth.onAuthStateChange(() => {
+  checkMerchantLogin();
+});
 async function merchantLogout() {
   const { error } = await window.NAYZKO_DB.auth.signOut();
 
