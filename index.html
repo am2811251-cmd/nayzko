@@ -1026,6 +1026,121 @@ a:focus-visible{
 .product-card:hover .product-image img{
   transform:scale(1.07);
   }
+.empty-state{
+  background:
+    radial-gradient(circle at top,#d5ad6212,transparent 65%),
+    linear-gradient(145deg,#171112,#090909);
+  border:1px solid #80683d70;
+  border-radius:16px;
+  padding:35px 22px;
+  text-align:center;
+  color:#d8c8ad;
+  box-shadow:0 12px 35px #0005;
+  animation:sectionReveal .6s ease both;
+  }
+footer{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at top,#6d26301c,transparent 65%),
+    linear-gradient(180deg,#100c0d,#050505);
+  border-top:1px solid #80683d80;
+  color:#c9b99f;
+  padding:35px 7%;
+  text-align:center;
+}
+
+footer::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:15%;
+  width:70%;
+  height:1px;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #d5ad62,
+    transparent
+  );
+  }
+@media(max-width:600px){
+
+  .section{
+    padding:48px 5%;
+  }
+
+  .hero{
+    padding:55px 5%;
+  }
+
+  .hero h1{
+    font-size:clamp(28px,8vw,42px);
+    line-height:1.4;
+  }
+
+  .panel{
+    padding:22px 16px;
+    border-radius:14px;
+  }
+
+  .section-heading h2{
+    font-size:25px;
+  }
+
+  .product-card{
+    border-radius:13px;
+  }
+
+  footer{
+    padding:28px 5%;
+  }
+  }
+  ::-webkit-scrollbar{
+  width:9px;
+}
+
+::-webkit-scrollbar-track{
+  background:#090909;
+}
+
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(
+    180deg,
+    #d5ad62,
+    #76552c
+  );
+  border-radius:20px;
+  border:2px solid #090909;
+}
+
+::-webkit-scrollbar-thumb:hover{
+  background:#f0cf8b;
+}
+
+*{
+  scrollbar-color:#a9854d #090909;
+  scrollbar-width:thin;
+      }
+::selection{
+  background:#d5ad62;
+  color:#090909;
+}
+
+::-moz-selection{
+  background:#d5ad62;
+  color:#090909;
+  }
+.section-heading h2{
+  transition:
+    text-shadow .35s ease,
+    letter-spacing .35s ease;
+}
+
+.section-heading h2:hover{
+  text-shadow:0 0 18px #d5ad6260;
+  letter-spacing:1px;
+  }
 </style>
 </head>
 
