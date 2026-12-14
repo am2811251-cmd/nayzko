@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>NAYZKO | Store Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,867 +12,603 @@
 <script src="database.js"></script>
 
 <style>
+:root {
+  --bg:#090909;
+  --panel:#151112;
+  --gold:#d6b36a;
+  --text:#f5f0e8;
+  --muted:#a99f91;
+  --border:rgba(214,179,106,.22);
+  --red:#a33b45;
+}
 *{box-sizing:border-box}
-
 body{
   margin:0;
+  background:var(--bg);
+  color:var(--text);
   font-family:Arial,sans-serif;
-  color:#f5eee4;
-  background:
-    radial-gradient(circle at top right,#39251f,transparent 40%),
-    linear-gradient(135deg,#100f10,#211918,#100f10);
   min-height:100vh;
-  padding:18px;
 }
-
-main{
-  max-width:850px;
-  margin:25px auto;
-}
-
 header{
+  padding:20px;
+  border-bottom:1px solid var(--border);
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
   gap:12px;
-  padding:18px;
-  border:1px solid #806344;
-  border-radius:16px;
-  background:#171313;
 }
-
 .logo{
-  color:#d8b779;
+  color:var(--gold);
   font-size:27px;
-  font-weight:bold;
+  font-weight:900;
   letter-spacing:3px;
 }
-
-select,input,textarea,button{
-  width:100%;
-  padding:13px;
-  margin:7px 0;
-  border:1px solid #705b49;
-  border-radius:9px;
-  font-size:15px;
-}
-
-input,select,textarea{
-  background:#211c1b;
-  color:#fff;
-}
-
-button{
-  background:linear-gradient(135deg,#c8a46c,#8b633d);
-  color:#17110c;
-  font-weight:bold;
-  cursor:pointer;
-  border:0;
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.secondary{
-  background:#302725;
-  color:#f5eee4;
-  border:1px solid #806344;
-}
-
-.card{
-  background:rgba(31,25,24,.95);
-  border:1px solid #624c3b;
-  border-radius:15px;
-  padding:20px;
-  margin:18px 0;
-}
-
-h1,h2{text-align:center}
-
-h2{color:#d8b779}
-
-label{
-  display:block;
-  margin-top:10px;
-  color:#d8c5a8;
-}
-
-#status{
-  text-align:center;
-  padding:12px;
-  line-height:1.7;
-  overflow-wrap:anywhere;
-}
-
-.product-card{
-  padding:15px;
-  margin:12px 0;
-  background:#211c1b;
-  border:1px solid #594333;
-  border-radius:12px;
-}
-
-.product-card img{
-  width:100%;
-  max-height:230px;
-  object-fit:contain;
-  background:#fff;
+header select{
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:10px;
   border-radius:8px;
 }
-
-.product-status{
-  color:#d8b779;
-  font-weight:bold;
+main{
+  width:min(1100px,94%);
+  margin:30px auto;
 }
-
-.note{
-  color:#c7b7a5;
-  font-size:13px;
-  line-height:1.7;
+.panel{
+  background:linear-gradient(145deg,#191516,#100e0f);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  margin-bottom:22px;
+  box-shadow:0 12px 35px #0008;
 }
-
-#preview{
-  overflow-x:auto;
-}
-
-table{
-  border-collapse:collapse;
+h1,h2{color:var(--gold)}
+h1{font-size:25px}
+h2{font-size:20px}
+p{color:var(--muted);line-height:1.8}
+input,select,textarea{
   width:100%;
-  min-width:500px;
+  background:#090909;
+  color:white;
+  border:1px solid #493b29;
+  border-radius:9px;
+  padding:13px;
+  margin:7px 0 15px;
+  font-size:15px;
 }
-
-td,th{
-  border:1px solid #705b49;
-  padding:9px;
-  text-align:center;
+textarea{min-height:90px;resize:vertical}
+button{
+  background:linear-gradient(135deg,#e0c17b,#a47c38);
+  color:#100d08;
+  border:0;
+  padding:12px 20px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
 }
-
-th{color:#d8b779}
-
-[hidden]{display:none!important}
+button.secondary{
+  background:#282122;
+  color:var(--gold);
+  border:1px solid var(--border);
+}
+button.danger{
+  background:#762d35;
+  color:white;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px;
+}
+.product{
+  background:#0c0a0b;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  overflow:hidden;
+}
+.product img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  border-radius:8px;
+  background:#211d1d;
+}
+.product h3{color:var(--gold)}
+.status{
+  color:var(--muted);
+  font-size:13px;
+}
+.message{
+  padding:12px;
+  border-radius:8px;
+  margin:12px 0;
+  background:#211b16;
+  color:var(--gold);
+  display:none;
+}
+label{color:#d7c6a5;font-size:14px}
+@media(max-width:600px){
+  .panel{padding:17px}
+  header{padding:15px}
+}
 </style>
 </head>
 
 <body>
-<main>
 
 <header>
   <div class="logo">NAYZKO</div>
-
-  <select class="language-select"
-          onchange="setNayzkoLanguage(this.value)"
-          style="width:auto;min-width:130px">
+  <select class="language-select" onchange="setNayzkoLanguage(this.value)">
     <option value="ar">العربية</option>
     <option value="fr">Français</option>
     <option value="en">English</option>
   </select>
 </header>
 
-<h1 data-i18n="store.title">فضاء صاحب المتجر</h1>
+<main>
 
-<section id="login-section" class="card" hidden>
-  <h2 data-i18n="auth.welcome">مرحباً بعودتك</h2>
+<section id="loginPanel" class="panel">
+  <h1>مساحة صاحب المتجر</h1>
+  <p>سجّل الدخول للوصول إلى متجرك وإدارة منتجاتك.</p>
 
-  <label data-i18n="auth.email">البريد الإلكتروني</label>
-  <input id="email" type="email"
-         autocomplete="username"
-         placeholder="البريد الإلكتروني">
+  <form id="loginForm">
+    <label>البريد الإلكتروني</label>
+    <input id="loginEmail" type="email" required
+      autocomplete="username" placeholder="البريد الإلكتروني">
 
-  <label data-i18n="auth.password">كلمة المرور</label>
-  <input id="password" type="password"
-         autocomplete="current-password"
-         placeholder="كلمة المرور">
+    <label>كلمة المرور</label>
+    <input id="loginPassword" type="password" required
+      autocomplete="current-password" placeholder="كلمة المرور">
 
-  <button id="login-button" onclick="login()"
-          data-i18n="auth.signIn">
-    تسجيل الدخول
-  </button>
+    <button id="loginButton" type="submit">تسجيل الدخول</button>
+  </form>
 
-  <p class="note">
-    سيبقى حسابك متصلاً على هذا الجهاز ما دمت لم تسجل الخروج.
-  </p>
+  <div id="loginMessage" class="message"></div>
 </section>
 
-<section id="dashboard" hidden>
+<section id="dashboardPanel" class="hidden">
 
-  <div class="card">
-    <h2 data-i18n="store.title">لوحة تحكم المتجر</h2>
-    <p id="store-info" class="note"></p>
-    <button class="secondary" onclick="loadMyProducts()">
-      تحديث المنتجات
-    </button>
+  <div class="panel">
+    <h1>مرحباً بك في متجرك</h1>
+    <p>المتجر: <strong id="storeName">---</strong></p>
+    <p>يمكنك إدارة منتجاتك ومتابعة حالة مراجعتها.</p>
+    <button class="danger" onclick="logout()">تسجيل الخروج</button>
   </div>
 
-  <div class="card">
-    <h2 data-i18n="store.addProduct">إضافة منتج جديد</h2>
+  <div class="panel">
+    <h2>إضافة منتج جديد</h2>
 
-    <label>اسم المنتج</label>
-    <input id="name" placeholder="اسم المنتج">
+    <form id="productForm">
+      <label>اسم المنتج</label>
+      <input id="productName" required>
 
-    <label>لغة الاسم الذي أدخلته</label>
-    <select id="language">
-      <option value="ar">العربية</option>
-      <option value="fr">Français</option>
-      <option value="en">English</option>
-    </select>
+      <label>اسم المنتج بالفرنسية</label>
+      <input id="productNameFr">
 
-    <label data-i18n="common.price">السعر</label>
-    <input id="price" type="number" min="0.01"
-           step="0.01" placeholder="السعر بالدينار">
+      <label>اسم المنتج بالإنجليزية</label>
+      <input id="productNameEn">
 
-    <label data-i18n="common.category">الصنف</label>
-    <select id="category">
-      <option value="نساء">نساء</option>
-      <option value="رجال">رجال</option>
-      <option value="أطفال">أطفال</option>
-    </select>
+      <label>التصنيف</label>
+      <select id="productCategory" required>
+        <option value="">اختر التصنيف</option>
+        <option value="نساء">نساء</option>
+        <option value="رجال">رجال</option>
+        <option value="أطفال">أطفال</option>
+        <option value="جمال">جمال وعناية</option>
+        <option value="إلكترونيات">إلكترونيات</option>
+        <option value="منزل">منزل وأثاث</option>
+        <option value="مطبخ">مطبخ وأجهزة</option>
+        <option value="رياضة">رياضة</option>
+        <option value="سيارات">سيارات</option>
+        <option value="كتب">كتب وقرطاسية</option>
+        <option value="أخرى">أخرى</option>
+      </select>
 
-    <label data-i18n="common.condition">الحالة</label>
-    <select id="condition">
-      <option value="جديد">جديد</option>
-      <option value="مستعمل">مستعمل</option>
-    </select>
+      <label>حالة المنتج</label>
+      <select id="productCondition" required>
+        <option value="جديد">جديد</option>
+        <option value="مستعمل">مستعمل</option>
+      </select>
 
-    <label>رابط صورة المنتج</label>
-    <input id="image" type="url"
-           placeholder="https://...">
+      <label>السعر بالدينار التونسي</label>
+      <input id="productPrice" type="number" min="0" step="0.001" required>
 
-    <label>رابط المنتج في متجرك</label>
-    <input id="url" type="url"
-           placeholder="https://...">
+      <label>رابط صورة المنتج</label>
+      <input id="productImage" type="url" required>
 
-    <button id="add-button" onclick="addProduct()"
-            data-i18n="store.addProduct">
-      إضافة المنتج
-    </button>
+      <label>رابط المنتج في المتجر الأصلي</label>
+      <input id="productUrl" type="url">
+
+      <label>الولاية</label>
+      <select id="productGovernorate" required>
+        <option value="">اختر الولاية</option>
+        <option>تونس</option><option>أريانة</option>
+        <option>بن عروس</option><option>منوبة</option>
+        <option>نابل</option><option>زغوان</option>
+        <option>بنزرت</option><option>باجة</option>
+        <option>جندوبة</option><option>الكاف</option>
+        <option>سليانة</option><option>سوسة</option>
+        <option>المنستير</option><option>المهدية</option>
+        <option>صفاقس</option><option>القيروان</option>
+        <option>القصرين</option><option>سيدي بوزيد</option>
+        <option>قابس</option><option>مدنين</option>
+        <option>تطاوين</option><option>قفصة</option>
+        <option>توزر</option><option>قبلي</option>
+      </select>
+
+      <button id="addProductButton" type="submit">إرسال المنتج للمراجعة</button>
+    </form>
+
+    <div id="productMessage" class="message"></div>
   </div>
 
-  <div class="card">
-    <h2 data-i18n="store.addMany">
-      إضافة منتجات جماعياً
-    </h2>
-
-    <p class="note">
-      حمّل نموذج CSV، أضف منتجاتك إلى الملف، ثم ارفعه لمراجعة البيانات قبل الاستيراد.
-    </p>
-
-    <button class="secondary" onclick="downloadTemplate()">
-      تحميل نموذج المنتجات CSV
+  <div class="panel">
+    <h2>استيراد مجموعة منتجات</h2>
+    <p>يمكنك استيراد المنتجات باستخدام ملف CSV.</p>
+    <input id="csvFile" type="file" accept=".csv,text/csv">
+    <button type="button" class="secondary" onclick="importCSV()">
+      استيراد المنتجات
     </button>
-
-    <label>اختيار ملف المنتجات</label>
-    <input id="csv-file" type="file" accept=".csv,text/csv">
-
-    <button onclick="previewCSV()">
-      معاينة المنتجات
-    </button>
-
-    <div id="preview" hidden></div>
-
-    <button id="import-button" onclick="importCSV()" hidden>
-      تأكيد استيراد المنتجات
-    </button>
+    <div id="importMessage" class="message"></div>
   </div>
 
-  <div class="card">
-    <h2 data-i18n="store.myProducts">منتجاتي</h2>
-
-    <button class="secondary" onclick="translateOldProducts()">
-      ترجمة المنتجات القديمة
-    </button>
-
-    <div id="my-products">
-      لم يتم تحميل المنتجات بعد.
-    </div>
+  <div class="panel">
+    <h2>منتجات متجري</h2>
+    <div id="productsList" class="grid"></div>
   </div>
-
-  <button class="secondary" onclick="logout()">
-    تسجيل الخروج
-  </button>
 
 </section>
-
-<p id="status"></p>
 
 </main>
 
 <script>
-"use strict";
-
 const db = window.NAYZKO_DB;
 
-let currentStoreId = null;
-let currentStoreName = "";
-let csvProducts = [];
-let sessionCheckRunning = false;
+let currentStore = null;
 
 const $ = id => document.getElementById(id);
 
-function message(text){
-  $("status").textContent = text;
+function showMessage(id, message) {
+  const box = $(id);
+  box.textContent = message;
+  box.style.display = "block";
 }
 
-function showDashboard(store){
-  currentStoreId = store.id;
-  currentStoreName = store.name || "";
-
-  $("login-section").hidden = true;
-  $("dashboard").hidden = false;
-  $("store-info").textContent =
-    "المتجر: " + currentStoreName;
-
-  loadMyProducts();
+function hideMessage(id) {
+  $(id).style.display = "none";
 }
 
-async function getApprovedStore(userId){
-  const {data,error} = await db
+async function getApprovedStore(userId) {
+  const { data, error } = await db
     .from("stores")
     .select("id,name")
-    .eq("user_id",userId)
-    .eq("approved",true)
-    .maybeSingle();
+    .eq("user_id", userId)
+    .eq("approved", true)
+    .single();
 
-  if(error) throw error;
-  if(!data) throw new Error("المتجر غير مقبول أو غير موجود.");
-
+  if (error) throw error;
   return data;
 }
 
-// التحقق التلقائي من الجلسة
-async function checkSession(){
+function showDashboard(store) {
+  currentStore = store;
+  $("storeName").textContent = store.name || "متجري";
+  $("loginPanel").classList.add("hidden");
+  $("dashboardPanel").classList.remove("hidden");
+  loadMyProducts();
+}
 
-  if(sessionCheckRunning) return;
-  sessionCheckRunning = true;
+function showLogin() {
+  currentStore = null;
+  $("dashboardPanel").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+}
 
-  try{
-    const {data,error} = await db.auth.getSession();
+async function checkSession() {
+  try {
+    const { data, error } = await db.auth.getSession();
 
-    if(error) throw error;
+    if (error) throw error;
 
-    const session = data.session;
-
-    if(!session){
-      $("login-section").hidden = false;
-      $("dashboard").hidden = true;
+    if (!data.session) {
+      showLogin();
       return;
     }
 
-    const store = await getApprovedStore(session.user.id);
+    const store = await getApprovedStore(data.session.user.id);
     showDashboard(store);
 
-  }catch(error){
-    $("login-section").hidden = false;
-    $("dashboard").hidden = true;
-    message("تعذر فتح الحساب: " + error.message);
-
-  }finally{
-    sessionCheckRunning = false;
+  } catch (error) {
+    console.error("Session check:", error);
+    showLogin();
   }
 }
 
-// تسجيل الدخول
-async function login(){
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  const button = $("login-button");
+  const button = $("loginButton");
   button.disabled = true;
-  message("جارٍ تسجيل الدخول...");
+  hideMessage("loginMessage");
 
-  try{
-    const {data,error} = await db.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
+  try {
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPassword").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
     });
 
-    if(error) throw error;
+    if (error) throw error;
 
     const store = await getApprovedStore(data.user.id);
     showDashboard(store);
-    message("تم تسجيل الدخول بنجاح.");
 
-  }catch(error){
-    await db.auth.signOut();
-    message("تعذر تسجيل الدخول: " + error.message);
-
-  }finally{
+  } catch (error) {
+    showMessage(
+      "loginMessage",
+      "تعذّر تسجيل الدخول أو لم يتم قبول المتجر بعد. تحقّقي من البيانات."
+    );
+    console.error(error);
+  } finally {
     button.disabled = false;
   }
+});
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("تعذّر تسجيل الخروج. حاولي مجدداً.");
+    return;
+  }
+
+  $("loginForm").reset();
+  showLogin();
 }
 
-// تحميل منتجات المتجر
-async function loadMyProducts(){
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  const box = $("my-products");
-  box.textContent = "جارٍ تحميل المنتجات...";
+  if (!currentStore) {
+    showMessage("productMessage", "يجب تسجيل الدخول أولاً.");
+    return;
+  }
 
-  try{
-    if(!currentStoreId){
-      throw new Error("لم يتم العثور على متجر.");
-    }
+  const button = $("addProductButton");
+  button.disabled = true;
+  hideMessage("productMessage");
 
-    const {data:products,error} = await db
+  const product = {
+    store_id: currentStore.id,
+    name: $("productName").value.trim(),
+    name_fr: $("productNameFr").value.trim() || null,
+    name_en: $("productNameEn").value.trim() || null,
+    category: $("productCategory").value,
+    condition: $("productCondition").value,
+    price: Number($("productPrice").value),
+    image_url: $("productImage").value.trim(),
+    product_url: $("productUrl").value.trim() || null,
+    governorate: $("productGovernorate").value,
+    active: false,
+    review_status: "pending"
+  };
+
+  try {
+    const { error } = await db
       .from("products")
-      .select("id,name,price,category,condition,image_url,active")
-      .eq("store_id",currentStoreId)
-      .order("created_at",{ascending:false});
+      .insert(product);
 
-    if(error) throw error;
+    if (error) throw error;
 
-    box.innerHTML = "";
+    showMessage(
+      "productMessage",
+      "تم إرسال المنتج بنجاح، وهو الآن في انتظار مراجعة المسؤول."
+    );
 
-    if(!products || products.length === 0){
-      box.textContent = "لا توجد منتجات مرتبطة بمتجرك حالياً.";
+    $("productForm").reset();
+    await loadMyProducts();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("productMessage", "حدث خطأ أثناء إضافة المنتج.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadMyProducts() {
+  if (!currentStore) return;
+
+  const container = $("productsList");
+  container.innerHTML = "<p>جارٍ تحميل المنتجات...</p>";
+
+  try {
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .eq("store_id", currentStore.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p>لم تضف أي منتجات بعد.</p>";
       return;
     }
 
-    products.forEach(p=>{
-      const card = document.createElement("div");
-      card.className = "product-card";
+    container.innerHTML = "";
 
-      if(p.image_url){
-        const img = document.createElement("img");
-        img.src = p.image_url;
-        img.alt = p.name || "صورة المنتج";
-        img.onerror = ()=>img.style.display="none";
-        card.appendChild(img);
-      }
+    data.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "product";
+
+      const image = document.createElement("img");
+      image.src = product.image_url || "";
+      image.alt = product.name || "منتج";
+      image.onerror = () => {
+        image.style.display = "none";
+      };
 
       const title = document.createElement("h3");
-      title.textContent = p.name || "منتج بدون اسم";
+      title.textContent = product.name || "منتج";
 
       const price = document.createElement("p");
-      price.textContent = "السعر: " + p.price + " د.ت";
+      price.textContent = `${product.price} د.ت`;
 
-      const category = document.createElement("p");
-      category.textContent = "الصنف: " + p.category;
+      const status = document.createElement("p");
+      status.className = "status";
 
-      const condition = document.createElement("p");
-      condition.textContent = "الحالة: " + p.condition;
+      if (product.active === true) {
+        status.textContent = "منشور على NAYZKO";
+      } else if (product.review_status === "rejected") {
+        status.textContent = "لم تتم الموافقة على المنتج";
+      } else {
+        status.textContent = "في انتظار موافقة المسؤول";
+      }
 
-      const state = document.createElement("p");
-      state.className = "product-status";
-      state.textContent = p.active ? "منشور" : "في انتظار الموافقة";
-
-      card.append(title,price,category,condition,state);
-      box.appendChild(card);
+      card.append(image, title, price, status);
+      container.appendChild(card);
     });
 
-  }catch(error){
-    box.textContent = "تعذر تحميل المنتجات: " + error.message;
+  } catch (error) {
+    console.error(error);
+    container.innerHTML = "<p>تعذّر تحميل المنتجات.</p>";
   }
 }
 
-// ترجمة اسم المنتج
-async function translateName(name,from,to){
+function parseCSVLine(line) {
+  const result = [];
+  let value = "";
+  let insideQuotes = false;
 
-  const url =
-    "https://api.mymemory.translated.net/get?q=" +
-    encodeURIComponent(name) +
-    "&langpair=" + from + "|" + to;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
 
-  const response = await fetch(url);
-  if(!response.ok) throw new Error("تعذر الاتصال بخدمة الترجمة.");
-
-  const data = await response.json();
-
-  if(!data.responseData || data.responseStatus !== 200){
-    throw new Error("تعذرت ترجمة اسم المنتج.");
-  }
-
-  return data.responseData.translatedText;
-}
-
-async function makeTranslations(name,language){
-  const result = {ar:"",fr:"",en:""};
-  result[language] = name;
-
-  for(const lang of ["ar","fr","en"]){
-    if(lang !== language){
-      result[lang] = await translateName(name,language,lang);
+    if (char === '"') {
+      if (insideQuotes && line[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        insideQuotes = !insideQuotes;
+      }
+    } else if (char === "," && !insideQuotes) {
+      result.push(value.trim());
+      value = "";
+    } else {
+      value += char;
     }
   }
 
+  result.push(value.trim());
   return result;
 }
 
-// إضافة منتج فردي
-async function addProduct(){
+async function importCSV() {
+  const file = $("csvFile").files[0];
 
-  const button = $("add-button");
-  const name = $("name").value.trim();
-  const language = $("language").value;
-  const price = Number($("price").value);
-
-  if(!name || !Number.isFinite(price) || price <= 0){
-    message("أدخلي اسم المنتج وسعراً صحيحاً.");
+  if (!file) {
+    showMessage("importMessage", "اختاري ملف CSV أولاً.");
     return;
   }
 
-  if(!currentStoreId){
-    message("يجب تسجيل الدخول أولاً.");
+  if (!currentStore) {
+    showMessage("importMessage", "يجب تسجيل الدخول أولاً.");
     return;
   }
 
-  button.disabled = true;
-  message("جارٍ تجهيز المنتج وترجمته...");
+  try {
+    const textContent = await file.text();
+    const lines = textContent
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)
+      .filter(line => line.trim() !== "");
 
-  try{
-    const translated = await makeTranslations(name,language);
-
-    const {error} = await db.from("products").insert({
-      name:translated.ar,
-      name_fr:translated.fr,
-      name_en:translated.en,
-      source_language:language,
-      price,
-      category:$("category").value,
-      condition:$("condition").value,
-      image_url:$("image").value.trim(),
-      product_url:$("url").value.trim(),
-      store_id:currentStoreId,
-      active:false
-    });
-
-    if(error) throw error;
-
-    message("تم إرسال المنتج وهو في انتظار مراجعة الإدارة.");
-
-    ["name","price","image","url"].forEach(id=>$(id).value="");
-    await loadMyProducts();
-
-  }catch(error){
-    message("تعذرت إضافة المنتج: " + error.message);
-
-  }finally{
-    button.disabled = false;
-  }
-}
-
-// نموذج CSV
-function downloadTemplate(){
-
-  const content =
-    "name,language,price,category,condition,image_url,product_url\n" +
-    "قميص نسائي,ar,35,نساء,جديد,https://example.com/image.jpg,https://example.com/product\n" +
-    "حذاء رجالي,ar,65,رجال,جديد,,\n";
-
-  const blob = new Blob(
-    ["\uFEFF" + content],
-    {type:"text/csv;charset=utf-8"}
-  );
-
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(blob);
-
-  link.href = url;
-  link.download = "nayzko-products-template.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
-
-// قراءة CSV مع دعم علامات الاقتباس
-function parseCSV(text){
-
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let quoted = false;
-
-  for(let i=0;i<text.length;i++){
-    const char = text[i];
-
-    if(char === '"' && quoted && text[i+1] === '"'){
-      cell += '"';
-      i++;
-    }else if(char === '"'){
-      quoted = !quoted;
-    }else if(char === "," && !quoted){
-      row.push(cell.trim());
-      cell = "";
-    }else if((char === "\n" || char === "\r") && !quoted){
-      if(char === "\r" && text[i+1] === "\n") i++;
-      row.push(cell.trim());
-
-      if(row.some(value=>value !== "")) rows.push(row);
-
-      row = [];
-      cell = "";
-    }else{
-      cell += char;
-    }
-  }
-
-  row.push(cell.trim());
-  if(row.some(value=>value !== "")) rows.push(row);
-
-  return rows;
-}
-
-async function previewCSV(){
-
-  const file = $("csv-file").files[0];
-
-  if(!file){
-    message("اختاري ملف CSV أولاً.");
-    return;
-  }
-
-  try{
-    const text = await file.text();
-    const rows = parseCSV(text);
-
-    if(rows.length < 2){
+    if (lines.length < 2) {
       throw new Error("الملف لا يحتوي على منتجات.");
     }
 
-    const headers = rows[0].map(h=>h.trim().toLowerCase());
+    const headers = parseCSVLine(lines[0]).map(h =>
+      h.trim().toLowerCase()
+    );
 
     const required = [
-      "name","language","price","category","condition"
+      "name", "category", "condition",
+      "price", "image_url", "governorate"
     ];
 
-    for(const field of required){
-      if(!headers.includes(field)){
-        throw new Error("العمود المطلوب غير موجود: " + field);
-      }
+    const missing = required.filter(h => !headers.includes(h));
+
+    if (missing.length) {
+      throw new Error("أعمدة ناقصة: " + missing.join(", "));
     }
 
-    const index = key=>headers.indexOf(key);
+    const products = [];
 
-    csvProducts = rows.slice(1).map(row=>({
-      name:row[index("name")] || "",
-      language:row[index("language")] || "ar",
-      price:Number(row[index("price")]),
-      category:row[index("category")] || "",
-      condition:row[index("condition")] || "",
-      image_url:index("image_url") >= 0 ? row[index("image_url")] || "" : "",
-      product_url:index("product_url") >= 0 ? row[index("product_url")] || "" : ""
-    }));
+    for (let i = 1; i < lines.length; i++) {
+      const values = parseCSVLine(lines[i]);
+      const row = {};
 
-    csvProducts = csvProducts.filter(p=>p.name);
-
-    for(const p of csvProducts){
-      if(
-        !Number.isFinite(p.price) ||
-        p.price <= 0 ||
-        !["ar","fr","en"].includes(p.language) ||
-        !["نساء","رجال","أطفال"].includes(p.category) ||
-        !["جديد","مستعمل"].includes(p.condition)
-      ){
-        throw new Error("توجد بيانات غير صحيحة. راجعي السعر واللغة والصنف والحالة.");
-      }
-    }
-
-    if(csvProducts.length > 100){
-      throw new Error("الحد الأقصى في الملف الواحد هو 100 منتج.");
-    }
-
-    const preview = $("preview");
-    preview.hidden = false;
-
-    const table = document.createElement("table");
-    const head = document.createElement("tr");
-
-    ["المنتج","السعر","الصنف","الحالة"].forEach(label=>{
-      const th = document.createElement("th");
-      th.textContent = label;
-      head.appendChild(th);
-    });
-
-    table.appendChild(head);
-
-    csvProducts.forEach(p=>{
-      const tr = document.createElement("tr");
-
-      [p.name,p.price + " د.ت",p.category,p.condition].forEach(value=>{
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.appendChild(td);
+      headers.forEach((header, index) => {
+        row[header] = values[index] || "";
       });
 
-      table.appendChild(tr);
-    });
+      const price = Number(row.price);
 
-    preview.innerHTML = "";
-    preview.appendChild(table);
+      if (!row.name || !row.category || !row.image_url ||
+          !row.governorate || !Number.isFinite(price) || price < 0) {
+        continue;
+      }
 
-    $("import-button").hidden = false;
-
-    message("تمت معاينة " + csvProducts.length + " منتج. راجعي البيانات قبل التأكيد.");
-
-  }catch(error){
-    csvProducts = [];
-    $("preview").hidden = true;
-    $("import-button").hidden = true;
-    message("تعذرت قراءة الملف: " + error.message);
-  }
-}
-
-// الاستيراد الجماعي
-async function importCSV(){
-
-  const button = $("import-button");
-
-  if(!csvProducts.length){
-    message("لا توجد منتجات جاهزة للاستيراد.");
-    return;
-  }
-
-  button.disabled = true;
-  message("جارٍ تجهيز المنتجات...");
-
-  try{
-    const rows = [];
-
-    for(let i=0;i<csvProducts.length;i++){
-      const p = csvProducts[i];
-
-      message("جارٍ تجهيز المنتج " + (i+1) + " من " + csvProducts.length);
-
-      const translated = await makeTranslations(p.name,p.language);
-
-      rows.push({
-        name:translated.ar,
-        name_fr:translated.fr,
-        name_en:translated.en,
-        source_language:p.language,
-        price:p.price,
-        category:p.category,
-        condition:p.condition,
-        image_url:p.image_url,
-        product_url:p.product_url,
-        store_id:currentStoreId,
-        active:false
+      products.push({
+        name: row.name,
+        name_fr: row.name_fr || null,
+        name_en: row.name_en || null,
+        category: row.category,
+        condition: row.condition || "جديد",
+        price,
+        image_url: row.image_url,
+        product_url: row.product_url || null,
+        governorate: row.governorate,
+        active: false,
+        review_status: "pending"
       });
     }
 
-    const {error} = await window.NAYZKO_IMPORT.addMany(rows);
-
-    if(error) throw error;
-
-    message("تم استيراد " + rows.length + " منتج بنجاح. المنتجات تنتظر موافقة الإدارة.");
-
-    csvProducts = [];
-    $("csv-file").value = "";
-    $("preview").hidden = true;
-    $("import-button").hidden = true;
-
-    await loadMyProducts();
-
-  }catch(error){
-    message("تعذر الاستيراد: " + error.message);
-
-  }finally{
-    button.disabled = false;
-  }
-}
-
-// ترجمة المنتجات القديمة
-async function translateOldProducts(){
-
-  if(!currentStoreId){
-    message("يجب تسجيل الدخول أولاً.");
-    return;
-  }
-
-  try{
-    const {data:products,error} = await db
-      .from("products")
-      .select("id,name,name_fr,name_en,source_language")
-      .eq("store_id",currentStoreId);
-
-    if(error) throw error;
-
-    const oldProducts = products.filter(p=>!p.name_fr || !p.name_en);
-
-    if(!oldProducts.length){
-      message("جميع المنتجات مترجمة بالفعل.");
-      return;
+    if (products.length === 0) {
+      throw new Error("لم يتم العثور على منتجات صالحة للاستيراد.");
     }
 
-    for(let i=0;i<oldProducts.length;i++){
-      const p = oldProducts[i];
-      const language = p.source_language || "ar";
-      const updates = {};
+    const { error } = await window.NAYZKO_IMPORT.addMany(products);
 
-      if(!p.name_fr){
-        updates.name_fr = await translateName(p.name,language,"fr");
-      }
+    if (error) throw error;
 
-      if(!p.name_en){
-        updates.name_en = await translateName(p.name,language,"en");
-      }
+    showMessage(
+      "importMessage",
+      `تم استيراد ${products.length} منتج. جميعها في انتظار مراجعة المسؤول.`
+    );
 
-      const {error:updateError} = await db
-        .from("products")
-        .update(updates)
-        .eq("id",p.id)
-        .eq("store_id",currentStoreId);
-
-      if(updateError) throw updateError;
-
-      message("تمت ترجمة " + (i+1) + " من " + oldProducts.length);
-    }
-
-    message("اكتملت ترجمة المنتجات.");
+    $("csvFile").value = "";
     await loadMyProducts();
 
-  }catch(error){
-    message("تعذرت الترجمة: " + error.message);
+  } catch (error) {
+    console.error(error);
+    showMessage("importMessage", error.message || "فشل استيراد الملف.");
   }
 }
 
-// تسجيل الخروج
-async function logout(){
-
-  const {error} = await db.auth.signOut();
-
-  if(error){
-    message("تعذر تسجيل الخروج: " + error.message);
-    return;
-  }
-
-  currentStoreId = null;
-  currentStoreName = "";
-
-  $("dashboard").hidden = true;
-  $("login-section").hidden = false;
-  $("my-products").innerHTML = "";
-
-  message("تم تسجيل الخروج.");
-}
-
-// تغيير اللغة
-function changeDashboardLanguage(lang){
-  if(window.setNayzkoLanguage){
-    window.setNayzkoLanguage(lang);
-  }
-}
-
-// عند فتح الصفحة
-document.addEventListener("DOMContentLoaded",async()=>{
-
-  if(!db){
-    message("تعذر الاتصال بقاعدة البيانات. راجعي database.js.");
-    return;
-  }
-
-  const savedLanguage = window.NAYZKO_LANGUAGE || "ar";
-
-  $("login-section").hidden = true;
-  $("dashboard").hidden = true;
-
-  if(window.setNayzkoLanguage){
-    window.setNayzkoLanguage(savedLanguage);
-  }
-
-  await checkSession();
-
+document.addEventListener("DOMContentLoaded", () => {
+  checkSession();
 });
 </script>
+
 </body>
-  </html>
-    
+</html>
+
+  
