@@ -2117,7 +2117,7 @@ async function checkMerchantLogin() {
       const { data: store, error: storeError } =
         await window.NAYZKO_DB
           .from("stores")
-          .select("name")
+          .select("id,name")
           .eq("user_id", data.session.user.id)
           .eq("approved", true)
           .single();
@@ -2125,10 +2125,12 @@ async function checkMerchantLogin() {
       if (storeError) throw storeError;
 
       button.textContent = "🏬 متجري: " + (store.name || "متجري");
+      button.href = "shop.html?id=" + encodeURIComponent(store.id);
       logoutButton.style.display = "inline-block";
 
     } else {
       button.textContent = "🏬 مساحة التجار";
+      button.href = "store-dashboard.html";
       logoutButton.style.display = "none";
     }
 
