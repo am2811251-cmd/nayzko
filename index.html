@@ -328,9 +328,19 @@ header{
 }
 
 .role-card h3{
-  color:var(--light-gold);
-  font-size:23px;
+  color:#f2dca9;
+  font-size:24px;
+  font-weight:800;
+  letter-spacing:.5px;
+  margin:22px 0 12px;
+  text-shadow:0 2px 15px #c6a15b25;
+  transition:color .3s ease,text-shadow .3s ease;
 }
+
+.role-card:hover h3{
+  color:#fff4d5;
+  text-shadow:0 0 18px #c6a15b45;
+  }
 
 .role-card p{
   color:#b9ada5;
@@ -342,18 +352,28 @@ header{
 }
 .role-card h3{color:var(--light-gold)}
 .role-card p{
-  color:var(--muted);
-  line-height:1.8;
+  color:#c8bbb1;
+  font-size:15px;
+  line-height:2.1;
+  margin-top:10px;
+  letter-spacing:.2px;
+  max-width:420px;
 }
 
 .panel{
+  position:relative;
   max-width:850px;
   margin:auto;
-  background:var(--panel);
-  border:1px solid #c6a15b45;
-  padding:30px;
-  border-radius:14px;
-}
+  background:
+    radial-gradient(circle at 100% 0%,#55152225,transparent 45%),
+    linear-gradient(145deg,#211819,#100d0e);
+  border:1px solid #c6a15b65;
+  padding:35px;
+  border-radius:18px;
+  box-shadow:
+    0 18px 45px #0008,
+    inset 0 0 25px #c6a15b08;
+  }
 .form-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
@@ -368,15 +388,20 @@ header{
   color:var(--light-gold);
   font-size:14px;
 }
-.field input,.field select,.field textarea,
-.filters input,.filters select{
+.field input,
+.field select,
+.field textarea,
+.filters input,
+.filters select{
   width:100%;
-  background:#090909;
+  background:linear-gradient(145deg,#0b0b0b,#171112);
   color:var(--ivory);
-  border:1px solid #55452e;
-  border-radius:7px;
-  padding:13px;
+  border:1px solid #80683d80;
+  border-radius:9px;
+  padding:14px;
   outline:none;
+  transition:border-color .3s ease,box-shadow .3s ease;
+  box-shadow:inset 0 2px 8px #0006;
 }
 .field input:focus,.field select:focus,
 .field textarea:focus,.filters input:focus,
@@ -562,17 +587,21 @@ footer .logo{font-size:25px}
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  width:68px;
-  height:68px;
-  border:1px solid #c6a15b70;
-  border-radius:18px;
-  background:linear-gradient(145deg,#c6a15b20,#55152235);
-  color:var(--light-gold);
-  font-size:38px;
-  box-shadow:0 0 25px #c6a15b18;
-  transition:.4s ease;
-}
-
+  width:74px;
+  height:74px;
+  border:1px solid #ead4a090;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 30% 20%,#ead4a035,transparent 65%),
+    linear-gradient(145deg,#c6a15b25,#55152255);
+  color:#fff0c0;
+  font-size:40px;
+  box-shadow:
+    0 8px 22px #0006,
+    0 0 25px #c6a15b25,
+    inset 0 0 15px #ead4a015;
+  transition:transform .4s ease,box-shadow .4s ease;
+  }
 .role-card:hover .symbol{
   transform:rotate(-7deg) scale(1.08);
   box-shadow:0 0 30px #c6a15b45;
@@ -844,6 +873,67 @@ header::after{
     animation:none;
   }
 }
+.role-card:active{
+  transform:scale(.985);
+  box-shadow:
+    0 5px 20px #0009,
+    0 0 25px #c6a15b35;
+}
+
+.role-card:focus-within{
+  outline:2px solid #c6a15b;
+  outline-offset:4px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .role-card{
+    transition:none;
+  }
+  }
+.field input::placeholder,
+.field textarea::placeholder,
+.filters input::placeholder{
+  color:#a99b87;
+  opacity:.8;
+  transition:color .3s ease;
+}
+
+.field input:focus::placeholder,
+.field textarea:focus::placeholder,
+.filters input:focus::placeholder{
+  color:#d8bd82;
+  }
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.filters input:focus,
+.filters select:focus{
+  border-color:#d5ad62;
+  box-shadow:
+    0 0 0 3px #d5ad621c,
+    0 0 16px #d5ad6230,
+    inset 0 2px 8px #0006;
+  }
+.field select,
+.filters select{
+  cursor:pointer;
+  appearance:none;
+  background-image:
+    linear-gradient(45deg,transparent 50%,#d5ad62 50%),
+    linear-gradient(135deg,#d5ad62 50%,transparent 50%);
+  background-position:
+    18px 50%,
+    12px 50%;
+  background-size:6px 6px;
+  background-repeat:no-repeat;
+  padding-left:32px;
+}
+
+.field select option,
+.filters select option{
+  background:#171112;
+  color:#f5ead7;
+  }
 </style>
 </head>
 
