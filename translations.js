@@ -9,7 +9,9 @@
   const translations = {
     ar: {
       common: {
-        home:"الرئيسية", login:"تسجيل الدخول", logout:"تسجيل الخروج",
+        home:"الرئيسية", backHome:"العودة إلى الصفحة الرئيسية",
+        login:"تسجيل الدخول", 
+        logout:"تسجيل الخروج",
         register:"إنشاء حساب", save:"حفظ", cancel:"إلغاء", delete:"حذف",
         edit:"تعديل", search:"بحث", loading:"جارٍ التحميل...", back:"رجوع",
         language:"اللغة", dashboard:"لوحة التحكم", products:"المنتجات",
@@ -139,7 +141,9 @@
 
     fr: {
       common: {
-        home:"Accueil", login:"Connexion", logout:"Déconnexion",
+        home:"Accueil", backHome:"Retour à la page d’accueil",
+        login:"Connexion", 
+        logout:"Déconnexion",
         register:"Créer un compte", save:"Enregistrer", cancel:"Annuler",
         delete:"Supprimer", edit:"Modifier", search:"Rechercher",
         loading:"Chargement...", back:"Retour", language:"Langue",
@@ -282,7 +286,10 @@
           
     en: {
       common: {
-        home:"Home", login:"Log in", logout:"Log out", register:"Create account",
+        home:"Home", backHome:"Back to Home",
+        login:"Log in",
+        logout:"Log out",
+        register:"Create account",
         save:"Save", cancel:"Cancel", delete:"Delete", edit:"Edit", search:"Search",
         loading:"Loading...", back:"Back", language:"Language",
         dashboard:"Dashboard", products:"Products", stores:"Stores",
