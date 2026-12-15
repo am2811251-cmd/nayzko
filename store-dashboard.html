@@ -214,11 +214,7 @@ label{color:#d7c6a5;font-size:14px}
       <label>اسم المنتج</label>
       <input id="productName" required>
 
-      <label>اسم المنتج بالفرنسية</label>
-      <input id="productNameFr">
-
-      <label>اسم المنتج بالإنجليزية</label>
-      <input id="productNameEn">
+      
 
       <label>التصنيف</label>
       
@@ -592,9 +588,7 @@ $("productForm").addEventListener("submit", async event => {
 
     const product = {
       store_id: currentStore.id,
-      name: translated ? translated.ar : originalName,
-      name_fr: $("productNameFr").value.trim() || (translated ? translated.fr : null),
-      name_en: $("productNameEn").value.trim() || (translated ? translated.en : null),
+      name: originalName,
       category: $("productCategory").value,
       condition: $("productCondition").value,
       price: Number($("productPrice").value),
