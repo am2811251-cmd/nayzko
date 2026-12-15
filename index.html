@@ -1055,7 +1055,25 @@ footer .logo{font-size:25px}
   </div>
 
   <div id="status" class="status" role="status"></div>
-  <div id="products" class="products"></div>
+
+<button
+  type="button"
+  id="clearImageSearchButton"
+  onclick="clearImageSearch()"
+  style="
+    display:none;
+    margin:10px auto 20px;
+    padding:10px 20px;
+    border:1px solid #c9a45c;
+    border-radius:10px;
+    background:#171313;
+    color:#d8b66e;
+    cursor:pointer;
+  ">
+  إلغاء البحث بالصورة ✕
+</button>
+
+<div id="products" class="products"></div>
 
 </section>
 
@@ -1533,6 +1551,24 @@ document.getElementById("category").addEventListener("change", function() {
 /* NAYZKO IMAGE SEARCH */
 
 let imageSearchMatches = null;
+function clearImageSearch() {
+  imageSearchMatches = null;
+
+  const clearButton =
+    document.getElementById("clearImageSearchButton");
+
+  if (clearButton) {
+    clearButton.style.display = "none";
+  }
+
+  const status = document.getElementById("status");
+
+  if (status) {
+    status.textContent = "";
+  }
+
+  renderProducts();
+}
 
 const imageSearchButton =
   document.getElementById("imageSearchButton");
@@ -1777,6 +1813,8 @@ async function processSelectedImage(input) {
     imageSearchMatches = new Set(
       results.slice(0, 30).map(item => item.id)
     );
+    document.getElementById("clearImageSearchButton")
+  .style.display = "block";
 
     renderProducts();
 
