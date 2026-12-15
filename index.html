@@ -1529,6 +1529,7 @@ document.getElementById("category").addEventListener("change", function() {
   renderProducts();
 });
 
+    
 /* NAYZKO IMAGE SEARCH */
 
 let imageSearchMatches = null;
@@ -1539,82 +1540,270 @@ const imageSearchButton =
 const imageSearchInput =
   document.getElementById("imageSearchInput");
 
+// حقل خاص بالكاميرا
+const imageCameraInput = document.createElement("input");
+imageCameraInput.type = "file";
+imageCameraInput.accept = "image/*";
+imageCameraInput.capture = "environment";
+imageCameraInput.hidden = true;
+document.body.appendChild(imageCameraInput);
+
+// إنشاء نافذة الموافقة والاختيار
+const imageConsentBox = document.createElement("div");
+
+imageConsentBox.style.cssText = `
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(0,0,0,.85);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+`;
+
+imageConsentBox.innerHTML = `
+  <div style="
+    background:#171313;
+    color:#fff;
+    border:1px solid #c9a45c;
+    border-radius:18px;
+    padding:25px;
+    width:100%;
+    max-width:380px;
+    text-align:center;
+    font-family:inherit;
+  ">
+    <div style="font-size:38px;margin-bottom:12px">📷</div>
+
+    <h3 id="imageConsentTitle" style="color:#d8b66e">
+      هل توافق على استخدام الصورة للبحث؟
+    </h3>
+
+    <p id="imageConsentText" style="line-height:1.8">
+      ستُستخدم الصورة فقط للبحث عن منتجات مشابهة.
+      لن نرفع صورة جهازك إلى الموقع.
+    </p>
+
+    <div id="imageConsentActions" style="
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:20px;
+    ">
+      <button id="imageAgree" style="
+        padding:13px;
+        border:0;
+        border-radius:10px;
+        background:#c9a45c;
+        color:#111;
+        font-weight:bold;
+      ">أوافق، متابعة</button>
+
+      <button id="imageDecline" style="
+        padding:13px;
+        border:1px solid #777;
+        border-radius:10px;
+        background:transparent;
+        color:white;
+      ">لا أوافق</button>
+    </div>
+  </div>
+`;
+
+document.body.appendChild(imageConsentBox);
+
+const consentTitle =
+  document.getElementById("imageConsentTitle");
+
+const consentText =
+  document.getElementById("imageConsentText");
+
+const consentActions =
+  document.getElementById("imageConsentActions");
+
+function closeImageConsent() {
+  imageConsentBox.style.display = "none";
+}
+
+function showImageConsent() {
+  consentTitle.textContent =
+    "هل توافق على استخدام الصورة للبحث؟";
+
+  consentText.textContent =
+    "ستُستخدم الصورة فقط للبحث عن منتجات مشابهة. لن نرفع صورة جهازك إلى الموقع.";
+
+  consentActions.innerHTML = `
+    <button id="imageAgree" style="
+      padding:13px;
+      border:0;
+      border-radius:10px;
+      background:#c9a45c;
+      color:#111;
+      font-weight:bold;
+    ">أوافق، متابعة</button>
+
+    <button id="imageDecline" style="
+      padding:13px;
+      border:1px solid #777;
+      border-radius:10px;
+      background:transparent;
+      color:white;
+    ">لا أوافق</button>
+  `;
+
+  imageConsentBox.style.display = "flex";
+
+  document.getElementById("imageAgree")
+    .onclick = showImageChoices;
+
+  document.getElementById("imageDecline")
+    .onclick = closeImageConsent;
+}
+
+function showImageChoices() {
+  consentTitle.textContent = "اختاري مصدر الصورة";
+
+  consentText.textContent =
+    "يمكنك التقاط صورة بالكاميرا أو اختيار صورة محفوظة في جهازك.";
+
+  consentActions.innerHTML = `
+    <button id="chooseCamera" style="
+      padding:13px;
+      border:0;
+      border-radius:10px;
+      background:#c9a45c;
+      color:#111;
+      font-weight:bold;
+    ">📷 التصوير بالكاميرا</button>
+
+    <button id="chooseGallery" style="
+      padding:13px;
+      border:1px solid #c9a45c;
+      border-radius:10px;
+      background:transparent;
+      color:white;
+    ">🖼️ اختيار صورة من المعرض</button>
+
+    <button id="cancelImageChoice" style="
+      padding:11px;
+      border:0;
+      background:transparent;
+      color:#ccc;
+    ">إلغاء</button>
+  `;
+
+  document.getElementById("chooseCamera")
+    .onclick = () => {
+      closeImageConsent();
+      imageCameraInput.click();
+    };
+
+  document.getElementById("chooseGallery")
+    .onclick = () => {
+      closeImageConsent();
+      imageSearchInput.click();
+    };
+
+  document.getElementById("cancelImageChoice")
+    .onclick = closeImageConsent;
+}
+
 if (imageSearchButton && imageSearchInput) {
+  imageSearchButton.addEventListener(
+    "click",
+    showImageConsent
+  );
 
-  imageSearchButton.addEventListener("click", () => {
-    imageSearchInput.click();
-  });
+  imageSearchInput.addEventListener(
+    "change",
+    () => processSelectedImage(imageSearchInput)
+  );
 
-  imageSearchInput.addEventListener("change", async () => {
-    const file = imageSearchInput.files[0];
-    if (!file) return;
+  imageCameraInput.addEventListener(
+    "change",
+    () => processSelectedImage(imageCameraInput)
+  );
+}
 
-    if (!file.type.startsWith("image/")) {
-      alert("يرجى اختيار صورة.");
-      return;
+async function processSelectedImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("يرجى اختيار صورة صحيحة.");
+    input.value = "";
+    return;
+  }
+
+  const status = document.getElementById("status");
+  status.textContent = "جارٍ البحث عن منتجات مشابهة...";
+
+  const imageUrl = URL.createObjectURL(file);
+
+  try {
+    const queryImage = await loadImage(imageUrl);
+    const queryFeatures = getImageFeatures(queryImage);
+
+    const results = [];
+
+    for (const product of allProducts) {
+      if (!validHttpUrl(product.image_url)) continue;
+
+      try {
+        const productImage = await loadImage(product.image_url);
+        const features = getImageFeatures(productImage);
+
+        const distance = compareImageFeatures(
+          queryFeatures,
+          features
+        );
+
+        results.push({
+          id: product.id,
+          distance
+        });
+
+      } catch (error) {
+        console.warn(
+          "تعذرت مقارنة صورة المنتج:",
+          product.id
+        );
+      }
     }
 
-    const status = document.getElementById("status");
-    status.textContent = "جارٍ البحث عن منتجات مشابهة...";
+    results.sort((a, b) => a.distance - b.distance);
 
-    try {
-      const queryImage = await loadImage(URL.createObjectURL(file));
-      const queryFeatures = getImageFeatures(queryImage);
+    imageSearchMatches = new Set(
+      results.slice(0, 30).map(item => item.id)
+    );
 
-      const results = [];
+    renderProducts();
 
-      for (const product of allProducts) {
-        if (!validHttpUrl(product.image_url)) continue;
-
-        try {
-          const productImage = await loadImage(product.image_url);
-          const features = getImageFeatures(productImage);
-
-          const distance = compareImageFeatures(
-            queryFeatures,
-            features
-          );
-
-          results.push({ id: product.id, distance });
-
-        } catch (error) {
-          console.warn("تعذرت مقارنة صورة منتج:", product.id);
-        }
-      }
-
-      results.sort((a, b) => a.distance - b.distance);
-
-      imageSearchMatches = new Set(
-        results.slice(0, 30).map(item => item.id)
-      );
-
-      if (!imageSearchMatches.size) {
-        status.textContent =
-          "لم نتمكن من مقارنة الصور. قد تكون بعض الصور غير متاحة للمقارنة.";
-      }
-
-      renderProducts();
-
-    } catch (error) {
-      console.error("Image search:", error);
-      status.textContent = "تعذر إجراء البحث بالصورة.";
+    if (!imageSearchMatches.size) {
+      status.textContent =
+        "لم نجد صور منتجات قابلة للمقارنة.";
     }
 
-    URL.revokeObjectURL(queryImage.src);
-    imageSearchInput.value = "";
-  });
+  } catch (error) {
+    console.error("Image search:", error);
+    status.textContent =
+      "تعذر إجراء البحث بالصورة.";
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+    input.value = "";
+  }
 }
 
 function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-
-    if (typeof source === "string") {
-      image.crossOrigin = "anonymous";
-    }
+    image.crossOrigin = "anonymous";
 
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Image loading failed"));
+    image.onerror = () =>
+      reject(new Error("Image loading failed"));
+
     image.src = source;
   });
 }
@@ -1643,7 +1832,8 @@ function compareImageFeatures(first, second) {
   }
 
   return difference / first.length;
-  }
+}
+
 /* STORE REGISTRATION */
 
 document.getElementById("registration-form")
