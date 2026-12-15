@@ -763,15 +763,57 @@ $("productForm").addEventListener("submit",async event=>{
       .insert(product)
       .select("id")
       .single();
+    if(error) throw error;
+
+let embeddingSaved = false;
+
+try {
+  const extractor = await window.NAYZKO_CLIP.load();
+
+  const imageUrl = URL.createObjectURL(imageFile);
+
+  try {
+    const result = await extractor(imageUrl, {
+      pooling: "mean",
+      normalize: true
+    });
+
+    const embedding = Array.from(result.data);
+
+    if(embedding.length !== 512) {
+      throw new Error("Invalid image embedding size");
+    }
+
+    const {data: saved, error: embeddingError} = await db.rpc(
+      "save_product_image_embedding",
+      {
+        p_product_id: insertedProduct.id,
+        p_embedding: `[${embedding.join(",")}]`
+      }
+    );
+
+    if(embeddingError) throw embeddingError;
+
+    embeddingSaved = saved === true;
+
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
+
+} catch(embeddingError) {
+  console.error("Image embedding:", embeddingError);
+      }
     
 
     if(error) throw error;
 
     showMessage(
-      "productMessage",
-      tr("productSuccess"),
-      "success"
-    );
+  "productMessage",
+  embeddingSaved
+    ? tr("productSuccess")
+    : "تمت إضافة المنتج، لكن تعذّر تجهيز بصمة صورته. يمكنك المحاولة لاحقًا.",
+  "success"
+);
 
     $("productForm").reset();
     await loadMyProducts();
