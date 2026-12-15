@@ -1175,52 +1175,8 @@ async function loadImageSearchModel() {
 
   renderProducts();
   }
-  document.getElementById("imageSearchButton")
-  .addEventListener("click", () => {
-    document.getElementById("imageSearchInput").click();
-  });
-  document.getElementById("imageSearchInput")
-  .addEventListener("change", async event => {
-
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const status = document.getElementById("status");
-    const button = document.getElementById("imageSearchButton");
-
-    button.disabled = true;
-    status.textContent = "جارٍ تحليل الصورة، يرجى الانتظار...";
-
-    try {
-      const extractor = await loadImageSearchModel();
-      const imageUrl = URL.createObjectURL(file);
-
-      try {
-        const result = await extractor(imageUrl, {
-          pooling: "mean",
-          normalize: true
-        });
-
-        const embedding = Array.from(result.data);
-
-        if (embedding.length !== 512) {
-          throw new Error("Invalid image embedding");
-        }
-
-        await searchProductsByImage(embedding);
-
-      } finally {
-        URL.revokeObjectURL(imageUrl);
-      }
-
-    } catch (error) {
-      console.error("Image search:", error);
-      status.textContent = "تعذّر تحليل الصورة. حاولي مرة أخرى.";
-    } finally {
-      button.disabled = false;
-      event.target.value = "";
-    }
-  });
+  
+    
 let allProducts = [];
 let imageSearchMatches = null;
 
@@ -1572,7 +1528,7 @@ let list = allProducts.filter(product => {
     list.sort((a, b) => Number(b.price) - Number(a.price));
   }
 
-  const container = document.getElementById("products");
+  
   const status = document.getElementById("status");
 
   container.replaceChildren();
@@ -1687,14 +1643,15 @@ document.getElementById("category").addEventListener("change", function() {
   renderProducts();
 });
 
-    
+
+
 /* NAYZKO IMAGE SEARCH */
 
-let imageSearchMatches = null;
+let imageSearchRank = new Map();
+
 function clearImageSearch() {
   imageSearchMatches = null;
   imageSearchRank.clear();
-  let imageSearchRank = new Map();
 
   const clearButton =
     document.getElementById("clearImageSearchButton");
@@ -1711,7 +1668,6 @@ function clearImageSearch() {
 
   renderProducts();
 }
-
 const imageSearchButton =
   document.getElementById("imageSearchButton");
 
@@ -1894,6 +1850,17 @@ if (imageSearchButton && imageSearchInput) {
     showImageConsent
   );
     }
+  if (imageSearchInput) {
+  imageSearchInput.addEventListener("change", () => {
+    processSelectedImage(imageSearchInput);
+  });
+}
+
+if (imageCameraInput) {
+  imageCameraInput.addEventListener("change", () => {
+    processSelectedImage(imageCameraInput);
+  });
+}
 async function processSelectedImage(input) {
   const file = input.files[0];
   if (!file) return;
@@ -1905,73 +1872,74 @@ async function processSelectedImage(input) {
   }
 
   const status = document.getElementById("status");
-  status.textContent = "جارٍ البحث عن منتجات مشابهة...";
-
-  const imageUrl = URL.createObjectURL(file);
 
   try {
-    const queryImage = await loadImage(imageUrl);
-    const queryFeatures = getImageFeatures(queryImage);
+    status.textContent = "جارٍ تحميل نموذج البحث بالصورة...";
 
-    const results = [];
+    const extractor = await loadImageSearchModel();
 
-    for (const product of allProducts) {
-      if (!validHttpUrl(product.image_url)) continue;
+    const imageUrl = URL.createObjectURL(file);
 
-      try {
-        const productImage = await loadImage(product.image_url);
-        const features = getImageFeatures(productImage);
+    try {
+      status.textContent = "جارٍ تحليل الصورة...";
 
-        const distance = compareImageFeatures(
-          queryFeatures,
-          features
-        );
+      const result = await extractor(imageUrl, {
+        pooling: "mean",
+        normalize: true
+      });
 
-        results.push({
-          id: product.id,
-          distance
-        });
+      const embedding = Array.from(
+        result.data
+      );
 
-      } catch (error) {
-        console.warn(
-          "تعذرت مقارنة صورة المنتج:",
-          product.id
-        );
+      if (embedding.length !== 512) {
+        throw new Error("Invalid image embedding");
       }
-    }
 
-    results.sort((a, b) => a.distance - b.distance);
-imageSearchMatches = new Set(
-  results.map(item => item.id)
-);
+      status.textContent = "جارٍ البحث عن منتجات مشابهة...";
 
-imageSearchRank = new Map(
-  results.map((item, index) => [
-    item.id,
-    index
-  ])
-);
-    document.getElementById("clearImageSearchButton")
-  .style.display = "block";
+      const { data, error } = await db.rpc(
+        "search_similar_products",
+        {
+          query_embedding: `[${embedding.join(",")}]`,
+          match_count: 30
+        }
+      );
 
-    renderProducts();
-    
-     
-    if (!imageSearchMatches.size) {
-      status.textContent =
-        "لم نجد صور منتجات قابلة للمقارنة.";
+      if (error) throw error;
+
+      imageSearchMatches = new Set(
+        (data || []).map(item => item.product_id)
+      );
+
+      imageSearchRank = new Map(
+        (data || []).map((item, index) => [
+          item.product_id,
+          index
+        ])
+      );
+
+      document.getElementById(
+        "clearImageSearchButton"
+      ).style.display = "block";
+
+      renderProducts();
+
+      status.textContent = imageSearchMatches.size
+        ? `وجدنا ${imageSearchMatches.size} منتج مشابه.`
+        : "لم نجد منتجات مشابهة حالياً.";
+
+    } finally {
+      URL.revokeObjectURL(imageUrl);
     }
 
   } catch (error) {
     console.error("Image search:", error);
-    status.textContent =
-      "تعذر إجراء البحث بالصورة.";
+    status.textContent = "تعذر إجراء البحث بالصورة.";
   } finally {
-    URL.revokeObjectURL(imageUrl);
     input.value = "";
   }
-}
-
+  }
 function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
