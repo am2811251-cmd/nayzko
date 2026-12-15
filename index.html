@@ -345,6 +345,46 @@ header{
   gap:12px;
   margin-bottom:30px;
 }
+
+.image-search-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+
+.image-search-box input[type="search"]{
+  flex:1;
+  min-width:0;
+}
+
+.image-search-button{
+  width:48px;
+  min-width:48px;
+  height:48px;
+  border:1px solid #c9a45c;
+  border-radius:12px;
+  background:linear-gradient(135deg,#d8b66e,#a77b32);
+  color:#090909;
+  font-size:23px;
+  cursor:pointer;
+  transition:transform .2s, box-shadow .2s;
+}
+
+.image-search-button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 4px 14px rgba(201,164,92,.3);
+}
+
+@media(max-width:700px){
+  .filters{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .image-search-box{
+    grid-column:1 / -1;
+  }
+    }
 .category-buttons{
   display:flex;
   flex-wrap:wrap;
@@ -968,9 +1008,23 @@ footer .logo{font-size:25px}
 </div>
 
   <div class="filters">
+  <div class="image-search-box">
     <input id="search" type="search"
       data-i18n-placeholder="page.searchPlaceholder"
       placeholder="ابحث عن منتج...">
+
+    <button type="button" id="imageSearchButton"
+      class="image-search-button"
+      aria-label="البحث بالصورة"
+      title="البحث بالصورة">
+      📷
+    </button>
+
+    <input type="file" id="imageSearchInput"
+      accept="image/*"
+      capture="environment"
+      hidden>
+  </div>
 
 
 
@@ -1330,6 +1384,7 @@ const category = activeButton
   const sort = document.getElementById("sort").value;
 
 
+
 let list = allProducts.filter(product => {
   const searchableText = [
     product.name,
@@ -1340,13 +1395,17 @@ let list = allProducts.filter(product => {
     product.governorate
   ].filter(Boolean).join(" ");
 
+  const matchesImage =
+    !imageSearchMatches ||
+    imageSearchMatches.has(product.id);
+
   return (
+    matchesImage &&
     (!term || NAYZKO_SEARCH.matches(term, searchableText)) &&
     (!category || product.category === category) &&
     (!condition || product.condition === condition)
   );
 });
-
 
   if (sort === "asc") {
     list.sort((a, b) => Number(a.price) - Number(b.price));
@@ -1471,7 +1530,121 @@ document.getElementById("category").addEventListener("change", function() {
   renderProducts();
 });
 
+/* NAYZKO IMAGE SEARCH */
 
+let imageSearchMatches = null;
+
+const imageSearchButton =
+  document.getElementById("imageSearchButton");
+
+const imageSearchInput =
+  document.getElementById("imageSearchInput");
+
+if (imageSearchButton && imageSearchInput) {
+
+  imageSearchButton.addEventListener("click", () => {
+    imageSearchInput.click();
+  });
+
+  imageSearchInput.addEventListener("change", async () => {
+    const file = imageSearchInput.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("يرجى اختيار صورة.");
+      return;
+    }
+
+    const status = document.getElementById("status");
+    status.textContent = "جارٍ البحث عن منتجات مشابهة...";
+
+    try {
+      const queryImage = await loadImage(URL.createObjectURL(file));
+      const queryFeatures = getImageFeatures(queryImage);
+
+      const results = [];
+
+      for (const product of allProducts) {
+        if (!validHttpUrl(product.image_url)) continue;
+
+        try {
+          const productImage = await loadImage(product.image_url);
+          const features = getImageFeatures(productImage);
+
+          const distance = compareImageFeatures(
+            queryFeatures,
+            features
+          );
+
+          results.push({ id: product.id, distance });
+
+        } catch (error) {
+          console.warn("تعذرت مقارنة صورة منتج:", product.id);
+        }
+      }
+
+      results.sort((a, b) => a.distance - b.distance);
+
+      imageSearchMatches = new Set(
+        results.slice(0, 30).map(item => item.id)
+      );
+
+      if (!imageSearchMatches.size) {
+        status.textContent =
+          "لم نتمكن من مقارنة الصور. قد تكون بعض الصور غير متاحة للمقارنة.";
+      }
+
+      renderProducts();
+
+    } catch (error) {
+      console.error("Image search:", error);
+      status.textContent = "تعذر إجراء البحث بالصورة.";
+    }
+
+    URL.revokeObjectURL(queryImage.src);
+    imageSearchInput.value = "";
+  });
+}
+
+function loadImage(source) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+
+    if (typeof source === "string") {
+      image.crossOrigin = "anonymous";
+    }
+
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image loading failed"));
+    image.src = source;
+  });
+}
+
+function getImageFeatures(image) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 8;
+  canvas.height = 8;
+
+  const context = canvas.getContext("2d", {
+    willReadFrequently: true
+  });
+
+  context.drawImage(image, 0, 0, 8, 8);
+
+  return Array.from(
+    context.getImageData(0, 0, 8, 8).data
+  );
+}
+
+function compareImageFeatures(first, second) {
+  let difference = 0;
+
+  for (let i = 0; i < first.length; i++) {
+    difference += Math.abs(first[i] - second[i]);
+  }
+
+  return difference / first.length;
+  }
 /* STORE REGISTRATION */
 
 document.getElementById("registration-form")
