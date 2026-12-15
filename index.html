@@ -2136,12 +2136,17 @@ async function checkMerchantLogin() {
       .eq("approved", true)
       .single();
 
-    if (storeError || !store) {
-      toggleMerchantMenu(false);
-      wrap.classList.add("hidden");
-      return;
-    }
+  if (storeError || !store) {
+  toggleMerchantMenu(false);
+  wrap.classList.add("hidden");
+  return;
+}
 
+const buyerSection = document.getElementById("buyer-section");
+
+if (buyerSection && buyerSection.classList.contains("hidden")) {
+  await openBuyer();
+}
     button.textContent = "🏬 " + (store.name || "متجري") + " ▾";
     publicStoreLink.href = "shop.html?id=" + encodeURIComponent(store.id);
     wrap.classList.remove("hidden");
