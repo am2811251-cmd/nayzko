@@ -780,88 +780,86 @@ const NAYZKO_SHOP_TRANSLATIONS = {
     currency: "TND"
   },
   
+
 /* =====================================
-   NAYZKO - PUBLIC SHOP TRANSLATIONS
+   NAYZKO PUBLIC SHOP TRANSLATIONS
 ===================================== */
 
-(function () {
-  if (!window.NAYZKO_TRANSLATIONS) return;
+const NAYZKO_SHOP_TRANSLATIONS = {
+  ar: {
+    tagline: "متجرك، عالمك الخاص",
+    loadingStore: "جارٍ تحميل المتجر...",
+    invalidStore: "رابط المتجر غير صحيح.",
+    unavailable: "المتجر غير موجود أو غير متاح.",
+    defaultStore: "متجر NAYZKO",
+    governorate: "الولاية: ",
+    unspecified: "غير محدد",
+    defaultDescription: "مرحباً بكم في متجرنا.",
+    phone: "الهاتف: ",
+    productsTitle: "منتجات المتجر",
+    loadingProducts: "جارٍ تحميل المنتجات...",
+    loadError: "تعذر تحميل البيانات. حاول مرة أخرى.",
+    noProducts: "لا توجد منتجات منشورة حالياً.",
+    product: "منتج",
+    currency: "د.ت",
+    category: "التصنيف: ",
+    condition: "الحالة: ",
+    visitProduct: "زيارة رابط المنتج",
+    new: "جديد",
+    used: "مستعمل"
+  },
 
-  const shopTranslations = {
-    ar: {
-      tagline: "متجرك، عالمك الخاص",
-      loadingStore: "جارٍ تحميل المتجر...",
-      productsTitle: "منتجات المتجر",
-      loadingProducts: "جارٍ تحميل المنتجات...",
-      loadError: "تعذر تحميل البيانات. حاول مرة أخرى.",
-      invalidStore: "رابط المتجر غير صحيح.",
-      unavailable: "المتجر غير موجود أو غير متاح.",
-      defaultStore: "متجر NAYZKO",
-      governorate: "الولاية: ",
-      unspecified: "غير محدد",
-      defaultDescription: "مرحباً بكم في متجرنا.",
-      phone: "الهاتف: ",
-      noProducts: "لا توجد منتجات منشورة حالياً.",
-      product: "منتج",
-      currency: "د.ت",
-      category: "التصنيف: ",
-      condition: "الحالة: ",
-      visitProduct: "زيارة رابط المنتج"
-    },
+  fr: {
+    tagline: "Votre boutique, votre univers",
+    loadingStore: "Chargement de la boutique...",
+    invalidStore: "Le lien de la boutique est incorrect.",
+    unavailable: "Cette boutique est introuvable ou indisponible.",
+    defaultStore: "Boutique NAYZKO",
+    governorate: "Gouvernorat : ",
+    unspecified: "Non précisé",
+    defaultDescription: "Bienvenue dans notre boutique.",
+    phone: "Téléphone : ",
+    productsTitle: "Produits de la boutique",
+    loadingProducts: "Chargement des produits...",
+    loadError: "Impossible de charger les données. Réessayez.",
+    noProducts: "Aucun produit publié pour le moment.",
+    product: "Produit",
+    currency: "TND",
+    category: "Catégorie : ",
+    condition: "État : ",
+    visitProduct: "Voir le lien du produit",
+    new: "Neuf",
+    used: "Occasion"
+  },
 
-    fr: {
-      tagline: "Votre boutique, votre univers",
-      loadingStore: "Chargement de la boutique...",
-      productsTitle: "Produits de la boutique",
-      loadingProducts: "Chargement des produits...",
-      loadError: "Impossible de charger les données. Réessayez.",
-      invalidStore: "Le lien de la boutique est incorrect.",
-      unavailable: "Cette boutique est introuvable ou indisponible.",
-      defaultStore: "Boutique NAYZKO",
-      governorate: "Gouvernorat : ",
-      unspecified: "Non précisé",
-      defaultDescription: "Bienvenue dans notre boutique.",
-      phone: "Téléphone : ",
-      noProducts: "Aucun produit publié pour le moment.",
-      product: "Produit",
-      currency: "TND",
-      category: "Catégorie : ",
-      condition: "État : ",
-      visitProduct: "Voir le lien du produit"
-    },
+  en: {
+    tagline: "Your store, your own world",
+    loadingStore: "Loading store...",
+    invalidStore: "The store link is invalid.",
+    unavailable: "This store does not exist or is unavailable.",
+    defaultStore: "NAYZKO Store",
+    governorate: "Governorate: ",
+    unspecified: "Not specified",
+    defaultDescription: "Welcome to our store.",
+    phone: "Phone: ",
+    productsTitle: "Store Products",
+    loadingProducts: "Loading products...",
+    loadError: "Unable to load data. Please try again.",
+    noProducts: "There are no published products yet.",
+    product: "Product",
+    currency: "TND",
+    category: "Category: ",
+    condition: "Condition: ",
+    visitProduct: "Visit product link",
+    new: "New",
+    used: "Used"
+  }
+};
 
-    en: {
-      tagline: "Your store, your own world",
-      loadingStore: "Loading store...",
-      productsTitle: "Store Products",
-      loadingProducts: "Loading products...",
-      loadError: "Unable to load data. Please try again.",
-      invalidStore: "The store link is invalid.",
-      unavailable: "This store does not exist or is unavailable.",
-      defaultStore: "NAYZKO Store",
-      governorate: "Governorate: ",
-      unspecified: "Not specified",
-      defaultDescription: "Welcome to our store.",
-      phone: "Phone: ",
-      noProducts: "There are no published products yet.",
-      product: "Product",
-      currency: "TND",
-      category: "Category: ",
-      condition: "Condition: ",
-      visitProduct: "Visit product link"
-    }
-  };
-
-  Object.keys(shopTranslations).forEach(function (language) {
-    if (!window.NAYZKO_TRANSLATIONS[language]) {
-      window.NAYZKO_TRANSLATIONS[language] = {};
-    }
-
-    window.NAYZKO_TRANSLATIONS[language].shop =
-      shopTranslations[language];
-  });
-
-})();
-        
+Object.keys(NAYZKO_SHOP_TRANSLATIONS).forEach(function (language) {
+  window.NAYZKO_TRANSLATIONS[language].shop =
+    NAYZKO_SHOP_TRANSLATIONS[language];
+});
+  
       
         
