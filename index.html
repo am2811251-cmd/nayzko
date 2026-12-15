@@ -986,6 +986,47 @@ footer .logo{font-size:25px}
 
       </div>
     </form>
+    
+<div id="store-login-link" style="text-align:center;margin-top:22px;color:#c8bbb1;">
+  لديك متجر مسجّل بالفعل؟
+  <a href="#" onclick="showStoreLogin();return false;"
+     style="color:#ead4a0;text-decoration:underline;font-weight:bold;">
+    تسجيل الدخول إلى متجري
+  </a>
+</div>
+
+<div id="store-login-panel" class="hidden" style="margin-top:25px;">
+  <div class="section-heading">
+    <h2>تسجيل الدخول إلى متجري</h2>
+    <p>أدخلي بيانات حساب متجرك للمتابعة.</p>
+  </div>
+
+  <form id="store-login-form">
+    <div class="form-grid">
+      <div class="field full">
+        <label>البريد الإلكتروني</label>
+        <input id="merchant-login-email" type="email" required>
+      </div>
+
+      <div class="field full">
+        <label>كلمة المرور</label>
+        <input id="merchant-login-password" type="password" required>
+      </div>
+
+      <div class="full">
+        <button id="merchant-login-button" class="gold-button" type="submit">
+          تسجيل الدخول
+        </button>
+        <button type="button" class="back-button"
+          onclick="showStoreRegistration()">
+          العودة إلى تسجيل متجر جديد
+        </button>
+        <div id="merchant-login-status" class="status" role="status"></div>
+      </div>
+    </div>
+  </form>
+  </div>
+    
   </div>
   </section>
   <section id="buyer-section" class="section hidden">
@@ -1964,6 +2005,67 @@ document.getElementById("registration-form")
   }
 });
 
+function showStoreLogin() {
+  document.querySelector("#register-section .section-heading")
+    .classList.add("hidden");
+
+  document.getElementById("registration-form").classList.add("hidden");
+  document.getElementById("store-login-link").classList.add("hidden");
+  document.getElementById("store-login-panel").classList.remove("hidden");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showStoreRegistration() {
+  document.querySelector("#register-section .section-heading")
+    .classList.remove("hidden");
+
+  document.getElementById("registration-form").classList.remove("hidden");
+  document.getElementById("store-login-link").classList.remove("hidden");
+  document.getElementById("store-login-panel").classList.add("hidden");
+}
+
+document.getElementById("store-login-form")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = document.getElementById("merchant-login-button");
+  const status = document.getElementById("merchant-login-status");
+
+  status.className = "status";
+  status.textContent = "";
+
+  const email = document.getElementById("merchant-login-email").value.trim();
+  const password = document.getElementById("merchant-login-password").value;
+
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الدخول...";
+
+  try {
+    const { data, error } = await window.NAYZKO_DB.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("تعذر العثور على الحساب.");
+    }
+
+    window.location.href = "store-dashboard.html";
+
+  } catch (error) {
+    status.classList.add("error");
+    status.textContent =
+      error.message || "تعذر تسجيل الدخول. تحققي من البريد وكلمة المرور.";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "تسجيل الدخول";
+  }
+});
+  
 /* FILTERS */
 
 ["search", "category", "condition", "sort"].forEach(id => {
