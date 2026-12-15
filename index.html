@@ -1132,7 +1132,97 @@ footer .logo{font-size:25px}
 "use strict";
 
 const db = window.NAYZKO_DB;
+let imageSearchExtractor = null;
+
+async function loadImageSearchModel() {
+  if (imageSearchExtractor) return imageSearchExtractor;
+
+  const { pipeline, env } = await import(
+    "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"
+  );
+
+  env.allowLocalModels = false;
+
+  imageSearchExtractor = await pipeline(
+    "image-feature-extraction",
+    "Xenova/clip-vit-base-patch32",
+    { dtype: "q4" }
+  );
+
+  return imageSearchExtractor;
+  }
+  async function searchProductsByImage(embedding) {
+  const status = document.getElementById("status");
+
+  status.textContent = "جارٍ البحث عن المنتجات المشابهة...";
+
+  const { data, error } = await db.rpc("search_similar_products", {
+    query_embedding: `[${embedding.join(",")}]`,
+    match_count: 30
+  });
+
+  if (error) throw error;
+
+  imageSearchMatches = new Set(
+    (data || []).map(item => item.product_id)
+  );
+
+  document.getElementById("clearImageSearchButton").style.display = "inline-block";
+
+  status.textContent = data.length
+    ? `تم العثور على ${data.length} منتج مشابه.`
+    : "لم نعثر على منتجات مشابهة منشورة حالياً.";
+
+  renderProducts();
+  }
+  document.getElementById("imageSearchButton")
+  .addEventListener("click", () => {
+    document.getElementById("imageSearchInput").click();
+  });
+  document.getElementById("imageSearchInput")
+  .addEventListener("change", async event => {
+
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const status = document.getElementById("status");
+    const button = document.getElementById("imageSearchButton");
+
+    button.disabled = true;
+    status.textContent = "جارٍ تحليل الصورة، يرجى الانتظار...";
+
+    try {
+      const extractor = await loadImageSearchModel();
+      const imageUrl = URL.createObjectURL(file);
+
+      try {
+        const result = await extractor(imageUrl, {
+          pooling: "mean",
+          normalize: true
+        });
+
+        const embedding = Array.from(result.data);
+
+        if (embedding.length !== 512) {
+          throw new Error("Invalid image embedding");
+        }
+
+        await searchProductsByImage(embedding);
+
+      } finally {
+        URL.revokeObjectURL(imageUrl);
+      }
+
+    } catch (error) {
+      console.error("Image search:", error);
+      status.textContent = "تعذّر تحليل الصورة. حاولي مرة أخرى.";
+    } finally {
+      button.disabled = false;
+      event.target.value = "";
+    }
+  });
 let allProducts = [];
+let imageSearchMatches = null;
 
 function translate(key, fallback) {
   const value = window.t ? window.t(key) : "";
@@ -1431,6 +1521,7 @@ document.querySelectorAll(".category-buttons button")
 });
 
 function renderProducts() {
+  const container = document.getElementById("products");
   const term = document.getElementById("search")
     .value.trim().toLowerCase();
 
@@ -1466,6 +1557,12 @@ let list = allProducts.filter(product => {
     (!condition || product.condition === condition)
   );
 });
+  if (imageSearchRank.size > 0 && !sort) {
+  list.sort((a, b) =>
+    (imageSearchRank.get(a.id) ?? 9999) -
+    (imageSearchRank.get(b.id) ?? 9999)
+  );
+  }
 
   if (sort === "asc") {
     list.sort((a, b) => Number(a.price) - Number(b.price));
@@ -1596,6 +1693,8 @@ document.getElementById("category").addEventListener("change", function() {
 let imageSearchMatches = null;
 function clearImageSearch() {
   imageSearchMatches = null;
+  imageSearchRank.clear();
+  let imageSearchRank = new Map();
 
   const clearButton =
     document.getElementById("clearImageSearchButton");
@@ -1788,23 +1887,13 @@ function showImageChoices() {
     .onclick = closeImageConsent;
 }
 
+
 if (imageSearchButton && imageSearchInput) {
   imageSearchButton.addEventListener(
     "click",
     showImageConsent
   );
-
-  imageSearchInput.addEventListener(
-    "change",
-    () => processSelectedImage(imageSearchInput)
-  );
-
-  imageCameraInput.addEventListener(
-    "change",
-    () => processSelectedImage(imageCameraInput)
-  );
-}
-
+    }
 async function processSelectedImage(input) {
   const file = input.files[0];
   if (!file) return;
@@ -1852,15 +1941,22 @@ async function processSelectedImage(input) {
     }
 
     results.sort((a, b) => a.distance - b.distance);
+imageSearchMatches = new Set(
+  results.map(item => item.id)
+);
 
-    imageSearchMatches = new Set(
-      results.slice(0, 30).map(item => item.id)
-    );
+imageSearchRank = new Map(
+  results.map((item, index) => [
+    item.id,
+    index
+  ])
+);
     document.getElementById("clearImageSearchButton")
   .style.display = "block";
 
     renderProducts();
-
+    
+     
     if (!imageSearchMatches.size) {
       status.textContent =
         "لم نجد صور منتجات قابلة للمقارنة.";
