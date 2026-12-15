@@ -1889,31 +1889,7 @@ function loadImage(source) {
   });
 }
 
-function getImageFeatures(image) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 8;
-  canvas.height = 8;
-
-  const context = canvas.getContext("2d", {
-    willReadFrequently: true
-  });
-
-  context.drawImage(image, 0, 0, 8, 8);
-
-  return Array.from(
-    context.getImageData(0, 0, 8, 8).data
-  );
-}
-
-function compareImageFeatures(first, second) {
-  let difference = 0;
-
-  for (let i = 0; i < first.length; i++) {
-    difference += Math.abs(first[i] - second[i]);
-  }
-
-  return difference / first.length;
-}
+///////////////////////////////////
 
 /* STORE REGISTRATION */
 
