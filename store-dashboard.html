@@ -9,6 +9,27 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="translations.js"></script>
+<script type="module">
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+
+env.allowLocalModels = false;
+
+window.NAYZKO_CLIP = {
+  extractor: null,
+
+  async load() {
+    if (this.extractor) return this.extractor;
+
+    this.extractor = await pipeline(
+      "image-feature-extraction",
+      "Xenova/clip-vit-base-patch32",
+      { dtype: "q4" }
+    );
+
+    return this.extractor;
+  }
+};
+        </script>
 <script src="database.js"></script>
 
 <style>
@@ -737,9 +758,12 @@ $("productForm").addEventListener("submit",async event=>{
       review_status:"pending"
     };
 
-    const {error} = await db
+    const {data: insertedProduct, error} = await db
       .from("products")
-      .insert(product);
+      .insert(product)
+      .select("id")
+      .single();
+    
 
     if(error) throw error;
 
