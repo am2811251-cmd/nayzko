@@ -1151,30 +1151,7 @@ async function loadImageSearchModel() {
 
   return imageSearchExtractor;
   }
-  async function searchProductsByImage(embedding) {
-  const status = document.getElementById("status");
-
-  status.textContent = "جارٍ البحث عن المنتجات المشابهة...";
-
-  const { data, error } = await db.rpc("search_similar_products", {
-    query_embedding: `[${embedding.join(",")}]`,
-    match_count: 30
-  });
-
-  if (error) throw error;
-
-  imageSearchMatches = new Set(
-    (data || []).map(item => item.product_id)
-  );
-
-  document.getElementById("clearImageSearchButton").style.display = "inline-block";
-
-  status.textContent = data.length
-    ? `تم العثور على ${data.length} منتج مشابه.`
-    : "لم نعثر على منتجات مشابهة منشورة حالياً.";
-
-  renderProducts();
-  }
+  
   
     
 let allProducts = [];
