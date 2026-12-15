@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAYZKO Image Model Test</title>
+<style>
+body {
+  background:#111;
+  color:#f5e6c8;
+  font-family:Arial,sans-serif;
+  padding:25px;
+  text-align:center;
+}
+button,input {
+  margin:15px;
+  padding:12px;
+  max-width:100%;
+}
+#status {
+  margin:20px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+</style>
+</head>
+<body>
+
+<h2>NAYZKO</h2>
+<h3>اختبار البحث بالصور</h3>
+
+<input id="imageFile" type="file" accept="image/*">
+
+<div id="status">اختاري صورة لاختبار النموذج.</div>
+
+<script type="module">
+import { pipeline } from
+"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+
+const status = document.getElementById("status");
+const input = document.getElementById("imageFile");
+
+let extractor = null;
+
+input.addEventListener("change", async () => {
+  const file = input.files[0];
+  if (!file) return;
+
+  let imageUrl = null;
+
+  try {
+    status.textContent = "جارٍ تحميل نموذج الذكاء الاصطناعي...";
+
+    if (!extractor) {
+      extractor = await pipeline(
+        "image-feature-extraction",
+        "Xenova/clip-vit-base-patch32",
+        { dtype: "q4" }
+      );
+    }
+
+    status.textContent = "جارٍ تحليل الصورة...";
+
+    imageUrl = URL.createObjectURL(file);
+
+    const result = await extractor(imageUrl, {
+      pooling: "mean",
+      normalize: true
+    });
+
+    status.textContent =
+      "نجح تحليل الصورة!\n" +
+      "أبعاد البصمة: " + result.dims.join(" × ") +
+      "\nعدد القيم: " + result.data.length;
+
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "تعذر تشغيل النموذج: " + error.message;
+  } finally {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    input.value = "";
+  }
+});
+</script>
+
+</body>
+</html>
