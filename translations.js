@@ -734,5 +734,50 @@ Object.keys(NAYZKO_DASHBOARD_TRANSLATIONS).forEach(lang => {
   window.NAYZKO_TRANSLATIONS[lang].dashboard =
     NAYZKO_DASHBOARD_TRANSLATIONS[lang];
 });
+/* NAYZKO PUBLIC SHOP TRANSLATIONS */
+const NAYZKO_SHOP_TRANSLATIONS = {
+  ar: {
+    tagline: "متجرك، عالمك الخاص",
+    loadingStore: "جارٍ تحميل المتجر...",
+    invalidStore: "رابط المتجر غير صحيح.",
+    unavailable: "المتجر غير موجود أو غير متاح.",
+    governorate: "الولاية:",
+    description: "مرحباً بكم في متجرنا.",
+    phone: "الهاتف:",
+    productsTitle: "منتجات المتجر",
+    loadingProducts: "جارٍ تحميل المنتجات...",
+    loadError: "تعذّر تحميل المنتجات.",
+    noProducts: "لا توجد منتجات منشورة حالياً.",
+    category: "التصنيف:",
+    condition: "الحالة:",
+    visitProduct: "زيارة رابط المنتج",
+    product: "منتج",
+    unspecified: "غير محدد",
+    new: "جديد",
+    used: "مستعمل",
+    currency: "د.ت"
+  },
+
+  fr: {
+    tagline: "Votre boutique, votre univers",
+    loadingStore: "Chargement de la boutique...",
+    invalidStore: "Le lien de la boutique est incorrect.",
+    unavailable: "Boutique introuvable ou indisponible.",
+    governorate: "Gouvernorat :",
+    description: "Bienvenue dans notre boutique.",
+    phone: "Téléphone :",
+    productsTitle: "Produits de la boutique",
+    loadingProducts: "Chargement des produits...",
+    loadError: "Impossible de charger les produits.",
+    noProducts: "Aucun produit publié pour le moment.",
+    category: "Catégorie :",
+    condition: "État :",
+    visitProduct: "Voir le produit",
+    product: "Produit",
+    unspecified: "Non précisé",
+    new: "Neuf",
+    used: "Occasion",
+    currency: "TND"
+  },
       
         
