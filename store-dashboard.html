@@ -149,19 +149,18 @@ label{color:#d7c6a5;font-size:14px}
 <main>
 
 <section id="loginPanel" class="panel">
-  <h1>مساحة صاحب المتجر</h1>
-  <p>سجّل الدخول للوصول إلى متجرك وإدارة منتجاتك.</p>
-
+  <h1 data-i18n="dashboard.loginTitle">مساحة صاحب المتجر</h1>
+  <p data-i18n="dashboard.loginDescription">سجّل الدخول للوصول إلى متجرك وإدارة منتجاتك.</p>
   <form id="loginForm">
-    <label>البريد الإلكتروني</label>
+    <label data-i18n="dashboard.email">البريد الإلكتروني</label>
     <input id="loginEmail" type="email" required
       autocomplete="username" placeholder="البريد الإلكتروني">
 
-    <label>كلمة المرور</label>
+    <label data-i18n="dashboard.password">كلمة المرور</label>
     <input id="loginPassword" type="password" required
       autocomplete="current-password" placeholder="كلمة المرور">
 
-    <button id="loginButton" type="submit">تسجيل الدخول</button>
+    <button id="loginButton" type="submit"data-i18n="dashboard.login">تسجيل الدخول</button>
   </form>
 
   <div id="loginMessage" class="message"></div>
@@ -170,14 +169,14 @@ label{color:#d7c6a5;font-size:14px}
 <section id="dashboardPanel" class="hidden">
 
   <div class="panel">
-    <h1>مرحباً بك في متجرك</h1>
+    <h1 data-i18n="dashboard.welcome">مرحباً بك في متجرك</h1>
     <p>المتجر: <strong id="storeName">---</strong></p>
-    <p>يمكنك إدارة منتجاتك ومتابعة حالة مراجعتها.</p>
+    <p data-i18n="dashboard.dashboardHelp">يمكنك إدارة منتجاتك ومتابعة حالة مراجعتها.</p>
     <button class="danger" onclick="logout()">تسجيل الخروج</button>
   </div>
 
     <div class="panel">
-    <h2>ماذا تريد أن تفعل اليوم؟</h2>
+    <h2 data-i18n="dashboard.whatToDo">ماذا تريد أن تفعل اليوم؟</h2>
 
     <div class="store-actions">
       <button type="button" onclick="visitMyStore()">
@@ -204,10 +203,10 @@ label{color:#d7c6a5;font-size:14px}
 
   <div id="singleProduct" class="hidden">
     <div class="panel">
-      <h2>إضافة منتج جديد</h2>
+      <h2 data-i18n="dashboard.addSingle">إضافة منتج جديد</h2>
 
     <form id="productForm">
-      <label>اسم المنتج</label>
+      <label data-i18n="dashboard.productName">اسم المنتج</label>
       <input id="productName" required>
 
       
@@ -231,29 +230,29 @@ label{color:#d7c6a5;font-size:14px}
 </select>
       
 
-      <label>حالة المنتج</label>
+      <label data-i18n="dashboard.condition">حالة المنتج</label>
       <select id="productCondition" required>
         <option value="جديد">جديد</option>
         <option value="مستعمل">مستعمل</option>
       </select>
 
-      <label>السعر بالدينار التونسي</label>
+      <label data-i18n="dashboard.price">السعر بالدينار التونسي</label>
       <input id="productPrice" type="number" min="0" step="0.001" required>
 
-      <label>صورة المنتج من الهاتف</label>
+      <label data-i18n="dashboard.image">صورة المنتج من الهاتف</label>
       <input
         id="productImage"
         type="file"
         accept="image/*"
         required
       >
-      <p class="status">اختاري صورة واضحة للمنتج من هاتفك.</p>
-      <label>رابط المنتج في المتجر الأصلي</label>
+      <p class="status" data-i18n="dashboard.imageHint">اختاري صورة واضحة للمنتج من هاتفك.</p>
+      <label data-i18n="dashboard.productUrl">رابط المنتج في المتجر الأصلي</label>
       <input id="productUrl" type="url">
 
-      <label>الولاية</label>
+      <label data-i18n="dashboard.governorate">الولاية</label>
       <select id="productGovernorate" required>
-        <option value="">اختر الولاية</option>
+        <option value="" data-i18n="dashboard.chooseGovernorate">اختر الولاية</option>
         <option>تونس</option><option>أريانة</option>
         <option>بن عروس</option><option>منوبة</option>
         <option>نابل</option><option>زغوان</option>
@@ -268,7 +267,7 @@ label{color:#d7c6a5;font-size:14px}
         <option>توزر</option><option>قبلي</option>
       </select>
 
-      <button id="addProductButton" type="submit">إرسال المنتج للمراجعة</button>
+      <button id="addProductButton" type="submit" data-i18n="dashboard.submitProduct">إرسال المنتج للمراجعة</button>
     </form>
 
 <div id="productMessage" class="message"></div>
@@ -277,10 +276,10 @@ label{color:#d7c6a5;font-size:14px}
 
 <div id="multipleProducts" class="hidden">
   <div class="panel">
-    <h2>استيراد مجموعة منتجات</h2>
-    <p>يمكنك استيراد المنتجات باستخدام ملف CSV.</p>
+    <h2 data-i18n="dashboard.addMultiple">استيراد مجموعة منتجات</h2>
+    <p data-i18n="dashboard.csvInstructions">يمكنك استيراد المنتجات باستخدام ملف CSV.</p>
     <input id="csvFile" type="file" accept=".csv,text/csv">
-    <button type="button" class="secondary" onclick="importCSV()">
+    <button type="button" class="secondary" onclick="importCSV()" data-i18n="dashboard.import">
       استيراد المنتجات
     </button>
     <div id="importMessage" class="message"></div>
@@ -290,7 +289,7 @@ label{color:#d7c6a5;font-size:14px}
 
 <div id="manageProducts" class="hidden">
   <div class="panel">
-    <h2>منتجات متجري</h2>
+    <h2 data-i18n="dashboard.myProducts">منتجات متجري</h2>
     <div id="productsList" class="grid"></div>
   </div>
 </div>
@@ -624,7 +623,7 @@ async function loadMyProducts() {
   if (!currentStore) return;
 
   const container = $("productsList");
-  container.innerHTML = "<p>جارٍ تحميل المنتجات...</p>";
+  container.innerHTML = "<p>t("dashboard.loading")</p>";
 
   try {
     const { data, error } = await db
