@@ -1896,6 +1896,7 @@ async function processSelectedImage(input) {
 
   } catch (error) {
     console.error("Image search:", error);
+status.textContent = "خطأ البحث: " + (error.message || error);
     status.textContent = "تعذر إجراء البحث بالصورة.";
   } finally {
     input.value = "";
