@@ -566,6 +566,7 @@ async function loadProducts() {
     .order("created_at", { ascending: false });
 
   if (error) throw error;
+  console.log("ADMIN PRODUCTS:", data);
 
   allProducts = data || [];
 
