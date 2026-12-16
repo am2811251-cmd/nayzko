@@ -792,8 +792,10 @@ try {
       }
     );
 
-    if(embeddingError) throw embeddingError;
-
+    if(embeddingError) {
+  console.error("Supabase embedding error:", embeddingError);
+  throw embeddingError;
+    }
     embeddingSaved = saved === true;
 
   } finally {
