@@ -564,21 +564,26 @@ async function loadProducts() {
     .select("*, stores(name)")
     .order("created_at", { ascending: false });
 
-  console.log("ADMIN PRODUCTS:", data);
-  console.log("ADMIN ERROR:", error);
-  console.log("PRODUCTS COUNT:", data?.length);
-
   if (error) {
-    container.textContent = "خطأ في تحميل المنتجات: " + error.message;
-    console.error(error);
+    container.innerHTML = `
+      <div class="notice">
+        خطأ في تحميل المنتجات:<br>
+        ${escapeHTML(error.message)}
+      </div>
+    `;
     return;
   }
 
   allProducts = data || [];
 
+  container.insertAdjacentHTML(
+    "afterbegin",
+    `<div class="notice">عدد المنتجات التي وصلت إلى لوحة الإدارة: ${allProducts.length}</div>`
+  );
+
   renderProducts(allProducts);
   updateStatistics();
-  }
+}
 
 
 function getProductStatus(product) {
