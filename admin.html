@@ -582,7 +582,13 @@ async function loadProducts() {
   );
 
   renderProducts(allProducts);
-  updateStatistics();
+
+document.getElementById("productsList").insertAdjacentHTML(
+  "afterbegin",
+  `<div class="notice">عدد المنتجات التي وصلت إلى لوحة الإدارة: ${allProducts.length}</div>`
+);
+
+updateStatistics();
 }
 
 
