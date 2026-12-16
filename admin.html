@@ -567,6 +567,8 @@ async function loadProducts() {
 
   if (error) throw error;
   console.log("ADMIN PRODUCTS:", data);
+  console.log("ADMIN ERROR:", error);
+console.log("PRODUCTS COUNT:", data?.length);
 
   allProducts = data || [];
 
