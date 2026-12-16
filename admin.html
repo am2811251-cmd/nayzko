@@ -555,7 +555,6 @@ function filterStores() {
 /* =====================================
    PRODUCTS
 ===================================== */
-
 async function loadProducts() {
   const container = document.getElementById("productsList");
   container.textContent = "جارٍ تحميل المنتجات...";
@@ -565,16 +564,22 @@ async function loadProducts() {
     .select("*, stores(name)")
     .order("created_at", { ascending: false });
 
-  if (error) throw error;
   console.log("ADMIN PRODUCTS:", data);
   console.log("ADMIN ERROR:", error);
-console.log("PRODUCTS COUNT:", data?.length);
+  console.log("PRODUCTS COUNT:", data?.length);
+
+  if (error) {
+    container.textContent = "خطأ في تحميل المنتجات: " + error.message;
+    console.error(error);
+    return;
+  }
 
   allProducts = data || [];
 
   renderProducts(allProducts);
   updateStatistics();
-}
+  }
+
 
 function getProductStatus(product) {
   if (product.review_status === "rejected") return "مرفوض";
