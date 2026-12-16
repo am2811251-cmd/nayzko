@@ -555,6 +555,7 @@ function filterStores() {
 /* =====================================
    PRODUCTS
 ===================================== */
+
 async function loadProducts() {
   const container = document.getElementById("productsList");
   container.textContent = "جارٍ تحميل المنتجات...";
@@ -575,34 +576,25 @@ async function loadProducts() {
   }
 
   allProducts = data || [];
+
   const pendingProducts = allProducts.filter(product =>
-  product.active !== true &&
-  product.review_status !== "rejected" &&
-  product.review_status !== "approved"
-);
-
-container.insertAdjacentHTML(
-  "afterbegin",
-  `<div class="notice">
-    إجمالي المنتجات: ${allProducts.length}<br>
-    المنتجات المنتظرة للمراجعة: ${pendingProducts.length}
-  </div>`
-);
-
-  container.insertAdjacentHTML(
-    "afterbegin",
-    `<div class="notice">عدد المنتجات التي وصلت إلى لوحة الإدارة: ${allProducts.length}</div>`
+    product.active === false &&
+    product.review_status === "pending"
   );
 
   renderProducts(allProducts);
 
-document.getElementById("productsList").insertAdjacentHTML(
-  "afterbegin",
-  `<div class="notice">عدد المنتجات التي وصلت إلى لوحة الإدارة: ${allProducts.length}</div>`
-);
+  container.insertAdjacentHTML(
+    "afterbegin",
+    `<div class="notice">
+      إجمالي المنتجات التي وصلت: ${allProducts.length}<br>
+      المنتجات المنتظرة للمراجعة: ${pendingProducts.length}
+    </div>`
+  );
 
-updateStatistics();
-}
+  updateStatistics();
+    }
+  
 
 
 function getProductStatus(product) {
