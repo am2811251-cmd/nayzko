@@ -1822,6 +1822,7 @@ if (imageCameraInput) {
     processSelectedImage(imageCameraInput);
   });
 }
+
 async function processSelectedImage(input) {
   const file = input.files[0];
   if (!file) return;
@@ -1833,75 +1834,88 @@ async function processSelectedImage(input) {
   }
 
   const status = document.getElementById("status");
+  let imageUrl = null;
 
   try {
     status.textContent = "جارٍ تحميل نموذج البحث بالصورة...";
 
     const extractor = await loadImageSearchModel();
 
-    const imageUrl = URL.createObjectURL(file);
+    imageUrl = URL.createObjectURL(file);
 
-    try {
-      status.textContent = "جارٍ تحليل الصورة...";
+    status.textContent = "جارٍ تجهيز الصورة...";
 
-      const result = await extractor(imageUrl, {
-        pooling: "mean",
-        normalize: true
-      });
+    const originalImage = await loadImage(imageUrl);
 
-      const embedding = Array.from(
-        result.data
-      );
+    const canvas = document.createElement("canvas");
+    const maxSize = 384;
 
-      if (embedding.length !== 512) {
-        throw new Error("Invalid image embedding");
-      }
+    const scale = Math.min(
+      1,
+      maxSize / Math.max(originalImage.width, originalImage.height)
+    );
 
-      status.textContent = "جارٍ البحث عن منتجات مشابهة...";
+    canvas.width = Math.max(1, Math.round(originalImage.width * scale));
+    canvas.height = Math.max(1, Math.round(originalImage.height * scale));
 
-      const { data, error } = await db.rpc(
-        "search_similar_products",
-        {
-          query_embedding: `[${embedding.join(",")}]`,
-          match_count: 30
-        }
-      );
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas unavailable");
 
-      if (error) throw error;
+    context.drawImage(
+      originalImage,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
 
-      imageSearchMatches = new Set(
-        (data || []).map(item => item.product_id)
-      );
+    const smallImageUrl = canvas.toDataURL("image/jpeg", 0.85);
 
-      imageSearchRank = new Map(
-        (data || []).map((item, index) => [
-          item.product_id,
-          index
-        ])
-      );
+    status.textContent = "جارٍ تحليل الصورة...";
 
-      document.getElementById(
-        "clearImageSearchButton"
-      ).style.display = "block";
+    const result = await extractor(smallImageUrl, {
+      pooling: "mean",
+      normalize: true
+    });
 
-      renderProducts();
+    const embedding = Array.from(result.data);
 
-      status.textContent = imageSearchMatches.size
-        ? `وجدنا ${imageSearchMatches.size} منتج مشابه.`
-        : "لم نجد منتجات مشابهة حالياً.";
-
-    } finally {
-      URL.revokeObjectURL(imageUrl);
+    if (embedding.length !== 512) {
+      throw new Error("Invalid image embedding");
     }
+
+    status.textContent = "جارٍ البحث عن منتجات مشابهة...";
+
+    const { data, error } = await db.rpc(
+      "search_similar_products",
+      {
+        query_embedding: `[${embedding.join(",")}]`,
+        match_count: 30
+      }
+    );
+
+    if (error) throw error;
+
+    imageSearchMatches = new Set(
+      (data || []).map(item => item.id)
+    );
+
+    renderProducts();
+
+    status.textContent = imageSearchMatches.size
+      ? `وجدنا ${imageSearchMatches.size} منتج مشابه.`
+      : "لم نجد منتجات مشابهة حالياً.";
 
   } catch (error) {
     console.error("Image search:", error);
-status.textContent = "خطأ البحث: " + (error.message || error);
-    
+    status.textContent = "خطأ البحث: " + (error.message || error);
+
   } finally {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
     input.value = "";
   }
   }
+    
 function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
