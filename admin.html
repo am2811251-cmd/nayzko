@@ -574,11 +574,7 @@ async function loadProducts() {
   throw error;
     }
   allProducts = data || [];
-  alert(JSON.stringify(data?.map(p => ({
-  id: p.id,
-  active: p.active,
-  review_status: p.review_status
-}))));
+  
   
 
   const pendingProducts = allProducts.filter(product =>
