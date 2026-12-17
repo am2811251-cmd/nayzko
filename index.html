@@ -1467,12 +1467,15 @@ let list = allProducts.filter(product => {
     !imageSearchMatches ||
     imageSearchMatches.has(product.id);
 
-  return (
-    matchesImage &&
-    (!term || NAYZKO_SEARCH.matches(term, searchableText)) &&
-    (!category || product.category === category) &&
-    (!condition || product.condition === condition)
-  );
+  if (imageSearchMatches) {
+  return matchesImage;
+}
+
+return (
+  (!term || NAYZKO_SEARCH.matches(term, searchableText)) &&
+  (!category || product.category === category) &&
+  (!condition || product.condition === condition)
+);
 });
   if (imageSearchRank.size > 0 && !sort) {
   list.sort((a, b) =>
