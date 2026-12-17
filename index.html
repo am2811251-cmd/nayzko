@@ -1897,10 +1897,10 @@ async function processSelectedImage(input) {
     if (error) throw error;
 
     imageSearchMatches = new Set(
-      (data || []).map(item => item.id)
-    );
+  (data || []).map(item => item.id)
+);
 
-    renderProducts();
+await loadProducts();
 
     status.textContent = imageSearchMatches.size
       ? `وجدنا ${imageSearchMatches.size} منتج مشابه.`
