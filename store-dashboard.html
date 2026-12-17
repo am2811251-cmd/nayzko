@@ -18,15 +18,27 @@ window.NAYZKO_CLIP = {
   extractor: null,
 
   async load() {
-    if (this.extractor) return this.extractor;
+  if (this.extractor) return this.extractor;
 
-    this.extractor = await pipeline(
+  try {
+    console.log("NAYZKO: Loading CLIP model...");
+
+    const extractor = await pipeline(
       "image-feature-extraction",
       "Xenova/clip-vit-base-patch32",
       { dtype: "q4" }
     );
 
+    this.extractor = extractor;
+    console.log("NAYZKO: CLIP model loaded successfully.");
+
     return this.extractor;
+
+  } catch (error) {
+    console.error("NAYZKO CLIP loading failed:", error);
+    this.extractor = null;
+    throw error;
+  }
   }
 };
         </script>
