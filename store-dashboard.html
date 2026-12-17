@@ -816,7 +816,15 @@ try {
 
 } catch(embeddingError) {
   console.error("Image embedding:", embeddingError);
-      }
+
+  showMessage(
+    "productMessage",
+    "خطأ البصمة: " + (
+      embeddingError.message || String(embeddingError)
+    ),
+    "error"
+  );
+  }
     
 
     
