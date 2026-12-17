@@ -566,15 +566,14 @@ async function loadProducts() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.innerHTML = `
-      <div class="notice">
-        خطأ في تحميل المنتجات:<br>
-        ${escapeHTML(error.message)}
-      </div>
-    `;
-    return;
-  }
-
+  container.innerHTML = `
+    <div class="notice">
+      خطأ في تحميل المنتجات:<br>
+      ${escapeHTML(error.message)}
+    </div>
+  `;
+  throw error;
+    }
   allProducts = data || [];
 
   const pendingProducts = allProducts.filter(product =>
