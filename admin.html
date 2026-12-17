@@ -562,9 +562,8 @@ async function loadProducts() {
 
   const { data, error } = await db
     .from("products")
-    .select("*, stores(name)")
+    .select("*")
     .order("created_at", { ascending: false });
-
   if (error) {
   container.innerHTML = `
     <div class="notice">
